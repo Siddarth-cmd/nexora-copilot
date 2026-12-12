@@ -64,7 +64,9 @@ export const SignupPage: React.FC = () => {
       <div className="w-full max-w-md bg-white border border-charcoal-200 rounded-lg shadow-card p-6 md:p-8">
         <h2 className="text-lg font-bold text-charcoal-900 mb-1">Create student account</h2>
         <p className="text-xs text-charcoal-600 mb-6">
-          Set up your placement profile, review your resume, and track applications.
+          {import.meta.env.VITE_LOCAL_WORKSPACE === 'true'
+            ? 'This account stays on this computer. Keep your password safe as email recovery is unavailable.'
+            : 'Set up your placement profile, review your resume, and track applications.'}
         </p>
 
         {error && (
