@@ -5,8 +5,7 @@ import {
   ArrowRight,
   Briefcase,
   FileCheck,
-  ShieldCheck,
-  Compass
+  User
 } from 'lucide-react';
 
 export const LandingPage: React.FC = () => {
@@ -68,13 +67,6 @@ export const LandingPage: React.FC = () => {
         <div className="relative z-20 max-w-7xl w-full mx-auto px-6 md:px-14 py-12 md:py-16 flex-1 flex items-center justify-between">
           {/* Left Text Column: Seamlessly breathes on canvas with no clunky box */}
           <div className="max-w-xl space-y-6">
-            {/* Nexora Eyebrow Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-slate-300/80 shadow-subtle text-[11px] font-mono font-semibold text-slate-700 backdrop-blur-sm">
-              <span className="w-2 h-2 rounded-full bg-coral-500" />
-              <span>NEXORA PLATFORM • OPEN TO STUDENTS FROM ANY COLLEGE</span>
-            </div>
-
-            {/* Modern Geometric Headline (Outfit / Plus Jakarta Sans) */}
             <h1 className="font-display text-4xl sm:text-5xl md:text-[50px] font-bold tracking-tight text-slate-900 leading-[1.12]">
               Your placement journey, <br />
               <span className="text-slate-700 font-semibold">organised and moving forward.</span>
@@ -82,14 +74,14 @@ export const LandingPage: React.FC = () => {
 
             {/* Concise Value Subtitle */}
             <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed max-w-lg">
-              Designed for students from any college, university, or institute. Discover verified opportunities, tailor genuine application materials without fabricating claims, and practice with structured interview feedback.
+              Set up your academic profile, review facts extracted from your resume, and track applications from your first shortlist to an offer.
             </p>
 
             {/* Sharp, Clean Action Buttons */}
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link to="/signup">
                 <button className="px-7 py-3.5 bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-bold uppercase tracking-wider rounded-md shadow-card hover:shadow-float transition-all flex items-center gap-2">
-                  <span>Start My Plan</span>
+                  <span>Create account</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </Link>
@@ -101,112 +93,25 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Floating Live Co-pilot Intelligence Badges (Dribbble-style Cool Micro-UI) */}
-          <div className="hidden lg:flex flex-col gap-4 max-w-xs w-full mr-4">
-            {/* Badge 1: Verified Fit Score */}
-            <div className="bg-white/90 backdrop-blur-md border border-white/90 rounded-xl p-4 shadow-[0_16px_36px_rgba(0,0,0,0.08)] transform hover:-translate-y-0.5 transition-transform duration-200">
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Match
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  94% Fit
-                </span>
-              </div>
-              <p className="text-xs font-bold text-slate-900">Vercel • Software Engineer Intern</p>
-              <p className="text-[11px] text-slate-500 mt-1">Matched with your React &amp; TypeScript skills</p>
-            </div>
-
-            {/* Badge 2: Scheduled Technical Round */}
-            <div className="bg-white/90 backdrop-blur-md border border-white/90 rounded-xl p-4 shadow-[0_16px_36px_rgba(0,0,0,0.08)] ml-6 transform hover:-translate-y-0.5 transition-transform duration-200">
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
-                  <span className="w-2 h-2 rounded-full bg-ochre-500" />
-                  Upcoming Round
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-ochre-50 text-ochre-800 border border-ochre-200 font-mono">
-                  Nov 15
-                </span>
-              </div>
-              <p className="text-xs font-bold text-slate-900">Stripe • Round 2 Systems</p>
-              <p className="text-[11px] text-slate-500 mt-1">Concurrency &amp; Transactions</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Hero Bar with Dot Indicator (Clean Right Alignment) */}
-        <div className="relative z-20 max-w-7xl w-full mx-auto px-6 md:px-14 pb-8 flex items-center justify-end text-xs text-slate-600">
-          {/* Reference-style Dot Indicators */}
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-coral-500" />
-            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-          </div>
         </div>
       </section>
 
       {/* 2. Core Capabilities Strip (Clean White Cards, rounded-md) */}
       <section id="capabilities" className="py-16 bg-[#F5F6F4] border-t border-slate-200 px-6 md:px-14">
         <div className="max-w-7xl mx-auto space-y-10">
-          <div className="border-b border-slate-200 pb-5">
-            <span className="text-[11px] font-mono font-bold text-coral-600 uppercase tracking-widest block mb-1">
-              System Pillars
-            </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-              Placement Architecture
-            </h2>
-          </div>
-
-          {/* 4 Sharp Bordered Grid Blocks (Clean White Cards, rounded-md) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* 01 */}
-            <div className="bg-white border border-slate-200/90 rounded-md p-5 space-y-3 hover:border-coral-400 hover:shadow-subtle transition-all">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-coral-600">01</span>
-                <Briefcase className="w-4 h-4 text-coral-600" />
+          <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">Your placement workspace</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {[
+              { icon: User, title: 'Academic profile', detail: 'Keep your graduation year, department, CGPA and eligible locations in one place.' },
+              { icon: FileCheck, title: 'Resume review', detail: 'Upload a PDF or DOCX and confirm or correct the facts Nexora extracts.' },
+              { icon: Briefcase, title: 'Application tracker', detail: 'Save postings, track deadlines and stages, and keep a history of your notes.' },
+            ].map(({ icon: Icon, title, detail }) => (
+              <div key={title} className="space-y-3 rounded-md border border-slate-200 bg-white p-5">
+                <Icon className="h-5 w-5 text-coral-600" />
+                <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+                <p className="text-sm leading-relaxed text-slate-600">{detail}</p>
               </div>
-              <h3 className="font-bold text-sm text-slate-900">Fit-Scored Discovery</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Roles matched against confirmed skills with transparent fit scores and gap explanations.
-              </p>
-            </div>
-
-            {/* 02 */}
-            <div className="bg-white border border-slate-200/90 rounded-md p-5 space-y-3 hover:border-ochre-400 hover:shadow-subtle transition-all">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-ochre-600">02</span>
-                <FileCheck className="w-4 h-4 text-ochre-600" />
-              </div>
-              <h3 className="font-bold text-sm text-slate-900">Truthful Resume Studio</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Tailor bullet points to job descriptions without fabricating fake achievements or numbers.
-              </p>
-            </div>
-
-            {/* 03 */}
-            <div className="bg-white border border-slate-200/90 rounded-md p-5 space-y-3 hover:border-emerald-400 hover:shadow-subtle transition-all">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-emerald-600">03</span>
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              </div>
-              <h3 className="font-bold text-sm text-slate-900">Student Sovereignty</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Nothing is submitted automatically. Every resume, letter, and note requires explicit sign-off.
-              </p>
-            </div>
-
-            {/* 04 */}
-            <div className="bg-white border border-slate-200/90 rounded-md p-5 space-y-3 hover:border-violet-400 hover:shadow-subtle transition-all">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-violet-600">04</span>
-                <Compass className="w-4 h-4 text-violet-600" />
-              </div>
-              <h3 className="font-bold text-sm text-slate-900">Rubric Mock Prep</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Realistic technical interviews scored on standard rubrics that feed directly into your skill roadmap.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>

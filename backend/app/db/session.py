@@ -60,5 +60,7 @@ async def get_db_anonymous() -> AsyncIterator[AsyncSession]:
         yield session
 
 
-DbSession = Annotated[AsyncSession, Depends(get_db)]
+# Finish the transaction before responding or running background tasks
+# that open their own sessions.
+DbSession = Annotated[AsyncSession, Depends(get_db, scope="function")]
 AnonDbSession = Annotated[AsyncSession, Depends(get_db_anonymous)]

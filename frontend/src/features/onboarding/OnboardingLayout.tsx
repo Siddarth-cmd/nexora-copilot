@@ -9,8 +9,6 @@ export const OnboardingLayout: React.FC = () => {
   const steps = [
     { id: 'profile', name: 'Academic Profile', path: '/onboarding/profile', number: 1 },
     { id: 'resume', name: 'Resume Upload', path: '/onboarding/resume', number: 2 },
-    { id: 'preferences', name: 'Career Preferences', path: '/onboarding/preferences', number: 3 },
-    { id: 'complete', name: 'Review & Finish', path: '/onboarding/complete', number: 4 },
   ];
 
   const getCurrentStepIndex = () => {

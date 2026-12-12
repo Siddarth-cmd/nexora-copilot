@@ -1,4 +1,39 @@
 NEXORA --- AI-Powered Placement Co-Pilot
+
+## Working student workspace
+
+Students can sign in, edit their academic profile, upload a PDF or DOCX with
+explicit processing consent, and confirm, correct, or archive extracted facts.
+They can also add applications manually and record deadlines, posting links,
+stage changes, and notes. FastAPI stores the workspace in PostgreSQL under the
+student's identity.
+
+1. Copy `.env.example` to `.env` and fill in the Supabase project URL, the restricted
+   database URL, and the migration-owner database URL. Run section 1 of
+   [docs/db-role.sql](docs/db-role.sql) on your development Supabase project to
+   create the database roles before running migrations.
+2. In `backend/`, use Python 3.12 or newer. Create a virtual environment, install
+   with `python -m pip install -e ".[dev]"`, run `python -m alembic upgrade head`,
+   then start `python -m uvicorn app.main:app --reload`.
+3. Copy `frontend/.env.example` to `frontend/.env.local`. Set the same Supabase
+   project URL, its publishable key, and the API origin. From `frontend/`, run
+   `npm ci` and `npm run dev`. Use a Node version supported by Vite 8, such as Node 24.
+4. In Supabase Auth, enable email/password sign-in and allow the frontend's
+   `/onboarding/profile` and `/reset-password` redirect URLs. Use matching origins
+   in Supabase, Vite, and backend `CORS_ORIGINS`.
+
+Resume extraction runs with the built-in parser without a Gemini key. To use
+Gemini-assisted extraction, install the `gemini` extra and configure
+`GEMINI_API_KEY`. In that mode resume text is sent to Gemini for extraction.
+
+The workspace uses manual application tracking. Live job discovery, document
+tailoring and approval, interview practice, and career analytics are still
+roadmap features. The prototype data and screens remain in the source tree
+for future integration. The database-backed tracker starts with an empty
+application history for each student.
+
+## Product vision and roadmap
+
 NEXORA is an AI-powered career and placement assistant designed to help
 students move from resume preparation to job discovery, application
 tracking, and interview readiness.
@@ -200,7 +235,7 @@ Prerequisites
 - Supabase project credentials, if using Supabase authentication
 - Gemini API credentials, if using live LLM features
 1. Clone the repository
-git clone https://github.com/Samcode2006/nexora-copilot.git
+git clone https://github.com/Siddarth-cmd/nexora-copilot.git
 cd nexora-copilot
 2. Set up the backend
 cd backend

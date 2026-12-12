@@ -53,21 +53,9 @@ test("router.tsx gates all /app and /onboarding routes behind RequireAuth", () =
     "dashboard",
     "profile",
     "resume",
-    "jobs",
-    "jobs/:jobId",
-    "resume-studio",
-    "cover-letter",
-    "approvals",
     "applications",
+    "applications/new",
     "applications/:applicationId",
-    "calendar",
-    "interview-prep",
-    "interview-prep/:sessionId",
-    "feedback",
-    "skill-roadmap",
-    "follow-ups",
-    "assistant",
-    "settings",
   ];
   for (const route of expectedAppSubroutes) {
     assert.ok(

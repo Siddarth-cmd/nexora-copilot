@@ -17,13 +17,15 @@ export const ForgotPasswordPage: React.FC = () => {
     setLoading(true);
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/login`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
       if (resetError) {
         setError(resetError.message);
         return;
       }
       setSubmitted(true);
+    } catch {
+      setError('Could not request a recovery link. Try again.');
     } finally {
       setLoading(false);
     }
@@ -46,7 +48,7 @@ export const ForgotPasswordPage: React.FC = () => {
           <>
             <h2 className="text-lg font-bold text-charcoal-900 mb-1">Reset your password</h2>
             <p className="text-xs text-charcoal-600 mb-6">
-              Enter the email address registered with your college placement cell, and we will send you a recovery link.
+              Enter the email address you use to sign in to Nexora.
             </p>
 
             {error && (

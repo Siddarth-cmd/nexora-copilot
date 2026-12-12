@@ -37,4 +37,4 @@ export type Profile = {
   updated_at: string;
 };
 
-export const getMyProfile = () => apiFetch<Profile>("/api/v1/profile/me");
+export const getMyProfile = (signal?: AbortSignal) => apiFetch<Profile>("/api/v1/profile/me", { signal });

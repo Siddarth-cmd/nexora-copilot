@@ -1,20 +1,16 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, Lock, Mail, User, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { GraduationCap, Lock, Mail, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Button } from '../../components/common/UIComponents';
-import { useApp } from '../../context/appContextDef';
 import { useAuth } from '../../auth/AuthContext';
 
 export const SignupPage: React.FC = () => {
   const navigate = useNavigate();
-  const { updateProfile } = useApp();
   const { signUp } = useAuth();
 
-  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [agreeTerms, setAgreeTerms] = useState(false);
   const [error, setError] = useState('');
   const [confirmationMessage, setConfirmationMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -32,10 +28,6 @@ export const SignupPage: React.FC = () => {
       setError('Passwords do not match.');
       return;
     }
-    if (!agreeTerms) {
-      setError('Please agree to the Terms of Service & Placement Integrity Policy.');
-      return;
-    }
 
     setLoading(true);
     try {
@@ -45,17 +37,13 @@ export const SignupPage: React.FC = () => {
         setError(signUpError);
         return;
       }
-      if (fullName || cleanEmail) {
-        updateProfile({
-          ...(fullName ? { fullName: fullName.trim() } : {}),
-          ...(cleanEmail ? { email: cleanEmail } : {}),
-        });
-      }
       if (needsEmailConfirmation) {
         setConfirmationMessage('Check your email to confirm your account before signing in.');
         return;
       }
       navigate('/onboarding/profile', { replace: true });
+    } catch {
+      setError('Could not create your account. Try again.');
     } finally {
       setLoading(false);
     }
@@ -76,11 +64,11 @@ export const SignupPage: React.FC = () => {
       <div className="w-full max-w-md bg-white border border-charcoal-200 rounded-lg shadow-card p-6 md:p-8">
         <h2 className="text-lg font-bold text-charcoal-900 mb-1">Create student account</h2>
         <p className="text-xs text-charcoal-600 mb-6">
-          Set up your placement profile, discover suitable roles, and manage your applications.
+          Set up your placement profile, review your resume, and track applications.
         </p>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-xs text-red-700">
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-xs text-red-700">
             {error}
           </div>
         )}
@@ -94,30 +82,15 @@ export const SignupPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-charcoal-700 mb-1">
-              Full Legal Name
-            </label>
-            <div className="relative">
-              <User className="w-4 h-4 text-charcoal-600 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-                placeholder="e.g. Aarav Sharma"
-                className="w-full bg-white border border-charcoal-200 rounded-md py-2 pl-9 pr-3 text-xs text-charcoal-900 focus:outline-none focus:border-steel-500 focus:ring-1 focus:ring-steel-500"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-charcoal-700 mb-1">
-              College / University Email
+            <label htmlFor="signup-email" className="block text-xs font-semibold text-charcoal-700 mb-1">
+              Email
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-charcoal-600 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
+                id="signup-email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -131,30 +104,35 @@ export const SignupPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-charcoal-700 mb-1">
+            <label htmlFor="signup-password" className="block text-xs font-semibold text-charcoal-700 mb-1">
               Create Password
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-charcoal-600 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
+                id="signup-password"
                 type="password"
+                autoComplete="new-password"
+                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                placeholder="Minimum 8 characters"
+                placeholder="At least 6 characters"
                 className="w-full bg-white border border-charcoal-200 rounded-md py-2 pl-9 pr-3 text-xs text-charcoal-900 focus:outline-none focus:border-steel-500 focus:ring-1 focus:ring-steel-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-charcoal-700 mb-1">
+            <label htmlFor="signup-confirm" className="block text-xs font-semibold text-charcoal-700 mb-1">
               Confirm Password
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-charcoal-600 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
+                id="signup-confirm"
                 type="password"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
@@ -162,20 +140,6 @@ export const SignupPage: React.FC = () => {
                 className="w-full bg-white border border-charcoal-200 rounded-md py-2 pl-9 pr-3 text-xs text-charcoal-900 focus:outline-none focus:border-steel-500 focus:ring-1 focus:ring-steel-500"
               />
             </div>
-          </div>
-
-          <div className="pt-1">
-            <label className="flex items-start gap-2 cursor-pointer text-xs text-charcoal-700">
-              <input
-                type="checkbox"
-                checked={agreeTerms}
-                onChange={(e) => setAgreeTerms(e.target.checked)}
-                className="mt-0.5 rounded border-charcoal-300 text-navy-800 focus:ring-steel-500"
-              />
-              <span>
-                I agree to the <span className="font-semibold text-steel-600">Placement Integrity Policy</span> and understand that Nexora will never submit applications without my explicit approval.
-              </span>
-            </label>
           </div>
 
           <Button

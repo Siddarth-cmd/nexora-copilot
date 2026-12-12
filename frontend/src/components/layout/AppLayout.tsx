@@ -25,10 +25,7 @@ export const AppLayout: React.FC = () => {
           collapsed ? "lg:pl-18" : "lg:pl-64"
         )}
       >
-        <TopHeader
-          collapsed={collapsed}
-          onOpenMobile={() => setMobileOpen(true)}
-        />
+        <TopHeader onOpenMobile={() => setMobileOpen(true)} />
 
         <main className="flex-1 p-5 md:p-8 max-w-7xl w-full mx-auto">
           <Outlet />

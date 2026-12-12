@@ -6,16 +6,18 @@ import os
 import time
 import uuid
 from datetime import UTC, datetime
+from io import BytesIO
 
 import jwt
 import pytest
+from docx import Document
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.api.deps import get_token_verifier
 from app.ai.providers import LLMService
+from app.api.deps import get_token_verifier
 from app.core.config import get_settings
 from app.core.security import TokenVerifier
 from app.db import session as db_session
@@ -146,6 +148,122 @@ async def test_profile_me_returns_own_profile_only(app, client, app_sessionmaker
     assert ra.json()["id"] == str(a)
     assert rb.json()["id"] == str(b)
     assert ra2.json()["id"] == str(a)  # idempotent upsert
+
+
+async def test_manual_application_history_persists_and_is_owner_scoped(
+    app, client, app_sessionmaker, users
+):
+    owner, peer = users
+    settings = get_settings().model_copy(update={"supabase_jwt_secret": SECRET})
+    app.dependency_overrides[get_token_verifier] = lambda: TokenVerifier(settings)
+    owner_headers = {"Authorization": f"Bearer {_token(owner)}"}
+    peer_headers = {"Authorization": f"Bearer {_token(peer)}"}
+    endpoint = "/api/v1/applications"
+
+    created = await client.post(
+        endpoint,
+        headers=owner_headers,
+        json={
+            "company": "Nexora Lab",
+            "role": "Developer",
+            "stage": "Preparing",
+            "deadline": "2027-02-10",
+            "posting_url": "https://example.test/jobs/developer",
+            "note": "Review requirements",
+        },
+    )
+    assert created.status_code == 201, created.text
+    application = created.json()
+    detail = f"{endpoint}/{application['id']}"
+    assert (await client.get(endpoint, headers=owner_headers)).json() == [application]
+    assert (await client.get(endpoint, headers=peer_headers)).json() == []
+    assert (await client.get(detail, headers=peer_headers)).status_code == 404
+    assert (
+        await client.patch(detail, headers=peer_headers, json={"stage": "Applied"})
+    ).status_code == 404
+
+    updated = await client.patch(
+        detail,
+        headers=owner_headers,
+        json={
+            "stage": "Applied",
+            "note": "Applied externally",
+            "deadline": "2027-02-15",
+            "expected_updated_at": application["updated_at"],
+        },
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["deadline"] == "2027-02-15"
+    assert [event["stage"] for event in updated.json()["history"]] == ["Applied", "Preparing"]
+    assert [event["note"] for event in updated.json()["history"]] == [
+        "Applied externally", "Review requirements",
+    ]
+    assert (await client.get(detail, headers=owner_headers)).json() == updated.json()
+    stale = await client.patch(
+        detail,
+        headers=owner_headers,
+        json={"stage": "Withdrawn", "expected_updated_at": application["updated_at"]},
+    )
+    assert stale.status_code == 409
+    assert (await client.get(detail, headers=owner_headers)).json() == updated.json()
+
+    async with app_sessionmaker() as session, session.begin():
+        await set_rls_identity(session, str(peer))
+        assert await session.scalar(text("SELECT count(*) FROM tracked_applications")) == 0
+        assert await session.scalar(text("SELECT count(*) FROM tracked_application_events")) == 0
+
+
+@pytest.fixture
+async def resume_upload_users(app_sessionmaker, users):
+    yield users
+    async with app_sessionmaker() as session, session.begin():
+        await set_rls_identity(session, str(users[0]))
+        await session.execute(
+            text("DELETE FROM profile_facts WHERE student_id = :student_id"),
+            {"student_id": users[0]},
+        )
+
+
+async def test_resume_upload_starts_task_and_exposes_reviewable_facts(
+    app, client, app_sessionmaker, resume_upload_users, monkeypatch, sample_resume_text
+):
+    from app.api.v1 import student_data
+
+    owner, peer = resume_upload_users
+    settings = get_settings().model_copy(update={"supabase_jwt_secret": SECRET})
+    app.dependency_overrides[get_token_verifier] = lambda: TokenVerifier(settings)
+    monkeypatch.setattr(student_data, "get_sessionmaker", lambda: app_sessionmaker)
+    owner_headers = {"Authorization": f"Bearer {_token(owner)}"}
+    peer_headers = {"Authorization": f"Bearer {_token(peer)}"}
+    document = Document()
+    for line in sample_resume_text.splitlines():
+        document.add_paragraph(line)
+    payload = BytesIO()
+    document.save(payload)
+    files = {"file": ("resume.docx", payload.getvalue())}
+
+    rejected = await client.post("/api/v1/resumes", headers=owner_headers, files=files)
+    assert rejected.status_code == 403
+    granted = await client.put(
+        "/api/v1/profile/me/consents/resume_processing",
+        json={"granted": True},
+        headers=owner_headers,
+    )
+    assert granted.status_code == 200
+    uploaded = await client.post("/api/v1/resumes", headers=owner_headers, files=files)
+    assert uploaded.status_code == 202, uploaded.text
+    task_id = uploaded.json()["task"]["id"]
+    task = await client.get(f"/api/v1/tasks/{task_id}", headers=owner_headers)
+    assert task.json()["status"] == "succeeded", task.text
+    facts = (await client.get("/api/v1/profile/facts", headers=owner_headers)).json()
+    assert len(facts) > 0
+    assert all(fact["status"] == "pending_confirmation" for fact in facts)
+    fact_id = facts[0]["id"]
+    confirmation = await client.post(
+        "/api/v1/profile/facts/confirm", headers=owner_headers, json={"fact_ids": [fact_id]}
+    )
+    assert confirmation.json() == {"confirmed": [fact_id]}
+    assert (await client.get("/api/v1/profile/facts", headers=peer_headers)).json() == []
 
 
 async def test_rls_isolates_rows(app_sessionmaker, users, app, client):

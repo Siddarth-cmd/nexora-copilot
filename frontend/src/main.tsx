@@ -2,12 +2,22 @@ import { Component, StrictMode } from 'react'
 import type { ReactNode, ErrorInfo } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/index.css'
-import App from './App.tsx'
-import { AuthProvider } from './auth/AuthProvider.tsx'
 
-// ── Startup Error Boundary ────────────────────────────────────────────────────
-// Catches module-level errors (e.g. missing env vars) before React mounts,
-// and shows a human-readable message instead of a blank screen.
+function renderStartupError(error: Error) {
+  return (
+    <main className="grid min-h-screen place-items-center bg-canvas-100 p-6">
+      <div role="alert" className="w-full max-w-md space-y-3 rounded-xl border border-charcoal-200 bg-white p-6 shadow-card">
+        <h1 className="text-lg font-bold text-charcoal-900">Nexora could not start</h1>
+        <p className="text-sm text-red-800">{error.message}</p>
+        <p className="text-sm text-charcoal-700">
+          Check the Supabase URL and publishable key in <code>frontend/.env.local</code>,
+          then restart the frontend.
+        </p>
+      </div>
+    </main>
+  )
+}
+
 class StartupErrorBoundary extends Component<
   { children: ReactNode },
   { error: Error | null }
@@ -27,43 +37,29 @@ class StartupErrorBoundary extends Component<
 
   render() {
     const { error } = this.state
-    if (error) {
-      return (
-        <div style={{
-          minHeight: '100vh', display: 'flex', alignItems: 'center',
-          justifyContent: 'center', background: '#F5F6F4', padding: '1.5rem',
-          fontFamily: 'system-ui, sans-serif',
-        }}>
-          <div style={{
-            maxWidth: 480, background: '#fff', border: '1px solid #e2e5e9',
-            borderRadius: 12, padding: '2rem', boxShadow: '0 2px 8px rgba(0,0,0,.08)',
-          }}>
-            <h2 style={{ margin: '0 0 .5rem', color: '#c0392b', fontSize: '1rem' }}>
-              ⚠ App failed to start
-            </h2>
-            <p style={{ margin: '0 0 1rem', color: '#555', fontSize: '.85rem' }}>
-              {error.message}
-            </p>
-            <p style={{ margin: 0, color: '#888', fontSize: '.8rem' }}>
-              Make sure <code>frontend/.env.local</code> exists with your real{' '}
-              <code>VITE_SUPABASE_URL</code> and{' '}
-              <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> values, then restart{' '}
-              <code>npm run dev</code>.
-            </p>
-          </div>
-        </div>
-      )
-    }
-    return this.props.children
+    return error ? renderStartupError(error) : this.props.children
   }
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <StartupErrorBoundary>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </StartupErrorBoundary>
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+
+async function mount() {
+  try {
+    const [{ default: App }, { AuthProvider }] = await Promise.all([
+      import('./App.tsx'),
+      import('./auth/AuthProvider.tsx'),
+    ])
+    root.render(
+      <StrictMode>
+        <StartupErrorBoundary>
+          <AuthProvider><App /></AuthProvider>
+        </StartupErrorBoundary>
+      </StrictMode>,
+    )
+  } catch (failure) {
+    const error = failure instanceof Error ? failure : new Error('The workspace could not be loaded.')
+    root.render(renderStartupError(error))
+  }
+}
+
+void mount()

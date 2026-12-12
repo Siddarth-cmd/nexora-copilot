@@ -1,5 +1,24 @@
 # NEXORA Backend Progress
 
+## 2026-12-12 Student workspace
+
+- Connected onboarding and profile edits to FastAPI, and connected resume
+  uploads to consent, background processing, and fact review. Students can
+  confirm, correct, or archive facts from their resume.
+- Added migration `0005` for manually tracked applications and stage history.
+  The tracker stores role details, deadlines, posting links, and notes, with
+  per-student access and a check for stale edits.
+- Connected the landing page and navigation to the working workspace. The
+  current roadmap includes job discovery, document approvals, and interviews.
+- Added a password recovery page and startup errors that explain missing
+  frontend configuration.
+- Verified migration `0005` up, down, and up on disposable PostgreSQL 17.
+  All 277 backend tests and 10 frontend tests passed. The frontend built and
+  passed ESLint. A browser smoke test covered signup, profile setup, DOCX
+  processing, fact confirmation, application history, and signing out and
+  back in. The browser used a test Supabase Auth response with the local API
+  and database. Live Supabase verification remains open.
+
 Owner: Technical Lead & Backend Lead. Branch: `main` (per the backend roadmap).
 Rule: no secrets in this file. Update after every task.
 

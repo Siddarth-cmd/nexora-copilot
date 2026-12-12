@@ -41,6 +41,7 @@ from app.ai.resume_intelligence import (
     StudentProfileFields,
     extract_student_profile,
 )
+from app.core.config import Settings
 
 SECRET_SENTINEL = "secret-provider-token-DO-NOT-LEAK"
 
@@ -142,7 +143,7 @@ def test_gemini_client_initialization_failure_is_sanitized(monkeypatch, caplog) 
     monkeypatch.setattr(genai, "Client", reject_client)
     caplog.set_level(logging.WARNING)
 
-    service = create_llm_service()
+    service = create_llm_service(Settings())
     result = service.generate_structured(
         prompt="offline",
         response_model=StrictOutput,

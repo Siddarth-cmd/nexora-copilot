@@ -20,7 +20,7 @@ export const RequireAuth: React.FC = () => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  return <Outlet />;
+  return <Outlet key={user.id} />;
 };
 
 export const RedirectIfAuthenticated: React.FC<{ children: React.ReactNode }> = ({ children }) => {
