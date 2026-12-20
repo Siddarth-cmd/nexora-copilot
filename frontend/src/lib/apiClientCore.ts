@@ -47,6 +47,7 @@ export async function executeApiRequest<T>(
 
   if (res.status === 204) return undefined as T;
 
+  if (res.ok && /^(text\/calendar|application\/pdf|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)/.test(res.headers?.get?.('content-type')??'')) return await res.blob() as T;
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const err = body?.error;
@@ -60,3 +61,10 @@ export async function executeApiRequest<T>(
   return body as T;
 }
 
+
+/** A response belongs only to the session that started its request. */
+export function ensureCurrentSession(initial?: string, current?: string, signal?: AbortSignal | null) {
+  if (initial !== current || signal?.aborted) {
+    throw new DOMException("Session changed", "AbortError");
+  }
+}

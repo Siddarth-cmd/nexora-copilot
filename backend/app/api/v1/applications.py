@@ -4,7 +4,7 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter
-from sqlalchemy import select
+from sqlalchemy import func, select, text
 
 from app.api.deps import CurrentUser
 from app.core.errors import AppError
@@ -19,6 +19,7 @@ from app.schemas.applications import (
     ApplicationOut,
     ApplicationUpdate,
 )
+from app.services.application_workflow import TRANSITIONS, state, transition_allowed
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -54,6 +55,7 @@ async def _detail(db: DbSession, row: TrackedApplication) -> ApplicationDetail:
     return ApplicationDetail(
         **ApplicationOut.model_validate(row).model_dump(),
         history=[ApplicationEventOut.model_validate(event) for event in events],
+        allowed_stages=sorted(TRANSITIONS.get(row.stage, set())),
     )
 
 
@@ -85,6 +87,23 @@ async def create_application(
 ) -> ApplicationOut:
     student_id = _student_id(user)
     await ProfileRepository(db).get_or_create(student_id, user.email)
+    await db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key,61))"), {"key": str(student_id)}
+    )
+    if body.stage not in ("Interested", "Preparing"):
+        raise AppError(
+            422, "STAGE", "Create an application before recording an external submission."
+        )
+    duplicate = await db.scalar(
+        select(TrackedApplication.id).where(
+            TrackedApplication.student_id == student_id,
+            func.lower(TrackedApplication.company) == body.company.lower(),
+            func.lower(TrackedApplication.role) == body.role.lower(),
+            TrackedApplication.posting_url == (str(body.posting_url) if body.posting_url else None),
+        )
+    )
+    if duplicate:
+        raise AppError(409, "DUPLICATE", "This application is already tracked.")
     row = TrackedApplication(
         student_id=student_id,
         company=body.company,
@@ -119,8 +138,49 @@ async def update_application(
     fields = body.model_dump(exclude_unset=True, exclude={"note", "expected_updated_at"})
     if body.posting_url is not None:
         fields["posting_url"] = str(body.posting_url)
+    if state(row)["archived"]:
+        raise AppError(409, "ARCHIVED", "Restore this application before editing.")
+    # The original tracker explicitly recorded a student's application using this
+    # documented confirmation note. Current clients use the dedicated submission API.
+    legacy_confirmation = (
+        body.stage == "Applied"
+        and body.note == "Applied externally"
+        and row.stage in ("Interested", "Preparing")
+    )
+    if body.stage == "Applied" and row.stage != "Applied" and not legacy_confirmation:
+        raise AppError(409, "SUBMISSION", "Use explicit submission recording.")
+    if not legacy_confirmation and not transition_allowed(row.stage, body.stage):
+        raise AppError(409, "STAGE", "This stage transition is not allowed.")
+    if legacy_confirmation:
+        from app.api.v1.application_workflow import snapshot
+
+        data = state(row)
+        data["submission"] = await snapshot(
+            db,
+            row,
+            "submission",
+            {
+                "approval": None,
+                "documents": {},
+                "requirements": [],
+                "submitted_at": datetime.now(UTC).isoformat(),
+                "reference": None,
+                "notes": body.note,
+                "historical": True,
+                "source": "student-recorded",
+            },
+        )
+        row.workspace = data
     changed = {key: value for key, value in fields.items() if getattr(row, key) != value}
     if changed or body.note is not None:
+        if set(changed) & {"company", "role", "posting_url", "deadline"} or (
+            row.stage == "Approved" and body.stage == "Preparing"
+        ):
+            from app.api.v1.application_workflow import invalidate
+
+            data = state(row)
+            await invalidate(db, row, data, "Application package details changed.")
+            row.workspace = data
         for key, value in changed.items():
             setattr(row, key, value)
         row.updated_at = datetime.now(UTC)

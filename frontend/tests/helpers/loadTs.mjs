@@ -12,6 +12,8 @@ export const FRONTEND_ROOT = path.resolve(__dirname, "../..");
 export async function withViteSsr(fn) {
   const server = await createServer({
     root: FRONTEND_ROOT,
+    configFile: false,
+    envFile: false,
     logLevel: "silent",
     server: { middlewareMode: true, watch: null },
     appType: "custom",

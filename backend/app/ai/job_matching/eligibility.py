@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from app.ai.job_intelligence.schemas import JobListing
+from app.ai.job_matching.experience import experience_assessment
 from app.ai.resume_intelligence.profile_schemas import EvidenceValue, StudentProfile
 
 from .evidence import is_supported_fact, to_reference
@@ -19,9 +20,7 @@ def assess_eligibility(profile: StudentProfile, job: JobListing) -> EligibilityA
     for criterion in job.eligibility_criteria:
         assessments.append(_assess_text_criterion(profile, criterion))
     if job.min_experience_years is not None and job.min_experience_years > 0:
-        assessments.append(
-            _assess_minimum_experience(profile, job.min_experience_years)
-        )
+        assessments.append(_assess_minimum_experience(profile, job.min_experience_years))
 
     if any(item.status == "mismatch" for item in assessments):
         status = "not_eligible"
@@ -291,3 +290,138 @@ def _duration_years(value: str) -> float | None:
     if match.group(2).casefold().startswith("month"):
         return amount / 12
     return amount
+
+
+def career_eligibility(profile, job, facts):
+    """Evaluate only reviewed constraints. Free text never proves eligibility."""
+    checks = []
+
+    def check(label, need, actual, passes=None):
+        if need is None:
+            return
+        status = (
+            "unknown" if passes is None or actual in (None, "") else ("pass" if passes else "fail")
+        )
+        checks.append(
+            {
+                "criterion": label,
+                "need": need,
+                "actual": actual,
+                "status": status,
+                "reason": {
+                    "pass": "Meets stated constraint",
+                    "fail": "Outside stated constraint",
+                    "unknown": "Verify requirement or provide missing information",
+                }[status],
+            }
+        )
+
+    for field, actual in [
+        ("degree", profile["details"].get("degree")),
+        ("branch", profile.get("branch")),
+        ("year", profile.get("batch_year")),
+        ("residence", profile["details"].get("country")),
+    ]:
+        need = job.get(field)
+
+        def clean(v):
+            return re.sub(r"[. ]", "", str(v).casefold())
+
+        check(field, need, actual, clean(actual) in [clean(x) for x in str(need).split(",")])
+    if job.get("cgpa") is not None:
+        known = (
+            profile.get("cgpa") is not None
+            and job.get("scale")
+            and float(profile["grading_scale"]) == job["scale"]
+        )
+        check(
+            "Minimum CGPA",
+            f"{job['cgpa']}/{job.get('scale') or '?'}",
+            str(profile.get("cgpa")) + "/" + str(profile.get("grading_scale")),
+            float(profile["cgpa"]) >= job["cgpa"] if known else None,
+        )
+    if job.get("backlogs") is not None:
+        check(
+            "Maximum backlogs",
+            job["backlogs"],
+            profile.get("backlogs"),
+            (profile.get("backlogs") or 0) <= job["backlogs"],
+        )
+    if job.get("years") or job.get("max_years") is not None:
+        assessment = experience_assessment(facts, job, _duration_years)
+        years = assessment["years"]
+        check(
+            "Minimum experience in years",
+            job.get("years"),
+            years or None,
+            True if years >= (job.get("years") or 0) else None,
+        )
+        if job.get("years"):
+            checks[-1].update(
+                evidence=assessment, gap=max(0, job["years"] - years) if years else None
+            )
+        maximum = job.get("max_years")
+        check(
+            "Maximum experience in years",
+            maximum,
+            years or None,
+            False if maximum is not None and years > maximum else None,
+        )
+    preferences = profile.get("preferences", {})
+    authorized = preferences.get("authorization_countries") or []
+    country = job.get("authorization")
+    # A reviewed requirement can be prose. Only exact country declarations prove a match.
+    authorization_match = country and country.casefold() in {name.casefold() for name in authorized}
+    check(
+        "Work authorization",
+        country,
+        ", ".join(authorized) or None,
+        True if authorization_match else None,
+    )
+    start = preferences.get("available_from")
+    joining = job.get("availability")
+    check("Joining date", joining, start, start <= joining if start and joining else None)
+    willingness = preferences.get("relocation")
+    relocation = job.get("relocation")
+    # The reviewed field can explicitly state that relocation is not necessary.
+    if relocation and not re.search(
+        r"\b(?:no relocation|not required|not needed|not necessary)\b|^no$",
+        str(relocation).strip(),
+        re.IGNORECASE,
+    ):
+        check(
+            "Required relocation",
+            relocation,
+            willingness,
+            False if willingness == "No" else True if willingness == "Yes" else None,
+        )
+    required_mode = job.get("required_mode")
+    declared_modes = preferences.get("available_work_modes") or []
+    known = required_mode and required_mode.casefold() in {"remote", "hybrid", "on-site"}
+    accepted = required_mode and required_mode.casefold() in {
+        mode.casefold() for mode in declared_modes
+    }
+    check(
+        "Required work mode",
+        required_mode,
+        ", ".join(declared_modes) or None,
+        bool(accepted) if known and declared_modes else None,
+    )
+    if job.get("certificate"):
+        cert = next(
+            (
+                f
+                for f in facts
+                if f["type"] == "certification"
+                and str(f["data"].get("name")).casefold() == job["certificate"].casefold()
+            ),
+            None,
+        )
+        check("Certification", job["certificate"], cert["id"] if cert else None, True)
+    check("Other mandatory qualifications", job.get("qualifications"), None)
+    if job.get("source") == "Remotive":
+        check("Geographic and employer restrictions", job.get("location") or "Review source", None)
+    states = {c["status"] for c in checks}
+    return (
+        "Ineligible" if "fail" in states else "Eligible" if states == {"pass"} else "Uncertain"
+    ), checks

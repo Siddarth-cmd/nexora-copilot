@@ -1,6 +1,7 @@
+import {Brand} from '../../components/ui/Brand';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Mail, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Button } from '../../components/common/UIComponents';
 import { supabase } from '../../lib/supabaseClient';
 
@@ -32,14 +33,9 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F6F4] flex flex-col justify-center items-center p-4">
+    <div className="nx-auth min-h-screen flex flex-col justify-center items-center p-4">
       <div className="mb-8 text-center">
-        <Link to="/" className="inline-flex items-center gap-2 mb-2">
-          <div className="w-9 h-9 rounded bg-[#263747] text-white flex items-center justify-center font-bold shadow-xs">
-            <GraduationCap className="w-5 h-5" />
-          </div>
-          <span className="font-bold text-xl tracking-tight text-[#263747]">NEXORA</span>
-        </Link>
+        <Brand/>
         <p className="text-xs text-charcoal-600">Password recovery</p>
       </div>
 
@@ -114,3 +110,4 @@ export const ForgotPasswordPage: React.FC = () => {
     </div>
   );
 };
+

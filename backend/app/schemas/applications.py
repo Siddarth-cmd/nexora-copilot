@@ -22,6 +22,11 @@ Stage = Literal[
     "Offer",
     "Rejected",
     "Withdrawn",
+    "Ready for review",
+    "Approved",
+    "Offer accepted",
+    "Offer declined",
+    "Closed",
 ]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
@@ -84,3 +89,4 @@ class ApplicationEventOut(BaseModel):
 
 class ApplicationDetail(ApplicationOut):
     history: list[ApplicationEventOut]
+    allowed_stages: list[Stage]

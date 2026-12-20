@@ -30,7 +30,7 @@ class ProfileConsent(Base):
     __tablename__ = "profile_consents"
     __table_args__ = (
         CheckConstraint(
-            "consent_type = 'resume_processing'", name="ck_profile_consents_supported_type"
+            "consent_type IN ('resume_processing','external_ai','external_groq')", name="ck_profile_consents_supported_type"
         ),
         CheckConstraint(
             "withdrawn_at IS NULL OR granted_at IS NOT NULL",
@@ -64,6 +64,10 @@ class Resume(Base):
     student_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("auth.users.id", ondelete="CASCADE"), nullable=False
     )
+    fingerprint: Mapped[str | None] = mapped_column(Text)
+    report: Mapped[dict] = mapped_column(JSONB, server_default="{}")
+    active: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     filename: Mapped[str] = mapped_column(Text, nullable=False)
     content_type: Mapped[str] = mapped_column(Text, nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -77,7 +81,7 @@ class ProfileFact(Base):
     __table_args__ = (
         UniqueConstraint("id", "student_id", name="uq_profile_facts_id_student"),
         CheckConstraint(
-            "fact_type IN ('education','skill','project','experience','achievement','certification')",
+            "fact_type IN ('professional','education','skill','project','experience','achievement','certification')",
             name="ck_profile_facts_type",
         ),
         CheckConstraint(
@@ -111,6 +115,7 @@ class ProfileFact(Base):
     status: Mapped[str] = mapped_column(Text, nullable=False)
     source: Mapped[str] = mapped_column(Text, nullable=False)
     revision: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    decisions: Mapped[list] = mapped_column(JSONB, server_default="[]")
     ever_cited: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     confidence: Mapped[str | None] = mapped_column(Text)
     source_ref: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
@@ -172,7 +177,9 @@ class Task(Base):
             "'question_generation','answer_evaluation')",
             name="ck_tasks_kind",
         ),
-        CheckConstraint("status IN ('queued','running','succeeded','failed')", name="ck_tasks_status"),
+        CheckConstraint(
+            "status IN ('queued','running','succeeded','failed')", name="ck_tasks_status"
+        ),
         CheckConstraint("trigger IN ('explicit','automatic')", name="ck_tasks_trigger"),
         CheckConstraint("attempt >= 1", name="ck_tasks_attempt"),
         CheckConstraint(
@@ -192,7 +199,9 @@ class Task(Base):
             "(status = 'failed' AND finished_at IS NOT NULL)",
             name="ck_tasks_timestamps",
         ),
-        Index("ix_tasks_student_kind_trigger_created", "student_id", "kind", "trigger", "created_at"),
+        Index(
+            "ix_tasks_student_kind_trigger_created", "student_id", "kind", "trigger", "created_at"
+        ),
         Index(
             "uq_tasks_one_live_resource",
             "student_id",

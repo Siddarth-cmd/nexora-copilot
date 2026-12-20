@@ -183,7 +183,15 @@ _PROVIDER_CACHE_LOCK = threading.Lock()
 
 def create_job_provider_from_env() -> JobProvider:
     """Create the provider selected by ``JOBS_PROVIDER`` (defaults to mock)."""
-    provider_name = os.getenv("JOBS_PROVIDER", "mock").strip().casefold()
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    default = "mock" if settings.app_env == "test" else settings.jobs_provider
+    provider_name = os.getenv("JOBS_PROVIDER", default).strip().casefold()
+    if provider_name == "mock" and (
+        settings.app_env == "production" or os.getenv("APP_ENV", "").lower() == "production"
+    ):
+        raise JobProviderConfigurationError("Mock listings are disabled in production.")
     if provider_name == "mock":
         return MockJobProvider()
     if provider_name != "remotive":

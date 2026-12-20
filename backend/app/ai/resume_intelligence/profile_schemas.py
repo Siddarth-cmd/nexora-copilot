@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import re
-from typing import Generic, Literal, TypeVar
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-ValueT = TypeVar("ValueT")
 Confidence = Literal["high", "medium", "low"]
 EvidenceStatus = Literal["explicit", "inferred", "uncertain"]
 VerificationStatus = Literal["unverified", "needs_review", "verified"]
@@ -17,7 +16,7 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class EvidenceValue(StrictModel, Generic[ValueT]):
+class EvidenceValue[ValueT](StrictModel):
     """One extracted fact and the source excerpt that supports it.
 
     ``confidence``, ``evidence_status`` and ``verification_status`` returned
@@ -46,6 +45,10 @@ class EvidenceValue(StrictModel, Generic[ValueT]):
 
 
 class PersonalInformation(StrictModel):
+    summary: EvidenceValue[str] | None = None
+    github: EvidenceValue[str] | None = None
+    linkedin: EvidenceValue[str] | None = None
+    portfolio: EvidenceValue[str] | None = None
     name: EvidenceValue[str] | None = None
     email: EvidenceValue[str] | None = None
     phone: EvidenceValue[str] | None = None
@@ -69,6 +72,7 @@ class PersonalInformation(StrictModel):
 
 
 class EducationProfile(StrictModel):
+    coursework: list[EvidenceValue[str]] = Field(default_factory=list)
     institution: EvidenceValue[str] | None = None
     degree: EvidenceValue[str] | None = None
     branch: EvidenceValue[str] | None = None
@@ -87,9 +91,7 @@ class EducationProfile(StrictModel):
 
     @field_validator("cgpa", "percentage")
     @classmethod
-    def validate_score(
-        cls, value: EvidenceValue[float] | None
-    ) -> EvidenceValue[float] | None:
+    def validate_score(cls, value: EvidenceValue[float] | None) -> EvidenceValue[float] | None:
         if value is not None and not 0 <= value.value <= 100:
             raise ValueError("CGPA and percentage must be between 0 and 100")
         return value
@@ -105,6 +107,9 @@ class SkillProfile(StrictModel):
 
 
 class ProjectProfile(StrictModel):
+    repository: EvidenceValue[str] | None = None
+    demo: EvidenceValue[str] | None = None
+    duration: EvidenceValue[str] | None = None
     name: EvidenceValue[str] | None = None
     description: EvidenceValue[str] | None = None
     technologies: list[EvidenceValue[str]] = Field(default_factory=list)
@@ -113,6 +118,8 @@ class ProjectProfile(StrictModel):
 
 
 class ExperienceProfile(StrictModel):
+    technologies: list[EvidenceValue[str]] = Field(default_factory=list)
+    kind: EvidenceValue[str] | None = None
     company: EvidenceValue[str] | None = None
     position: EvidenceValue[str] | None = None
     duration: EvidenceValue[str] | None = None

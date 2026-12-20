@@ -25,6 +25,7 @@ export const RequireAuth: React.FC = () => {
 
 export const RedirectIfAuthenticated: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -37,7 +38,12 @@ export const RedirectIfAuthenticated: React.FC<{ children: React.ReactNode }> = 
   }
 
   if (user) {
-    return <Navigate to="/app/dashboard" replace />;
+    const requested = location.state?.from?.pathname;
+    const destination = location.pathname === '/signup'
+      ? '/onboarding/profile'
+      : typeof requested === 'string' && /^\/(app|onboarding)\//.test(requested)
+        ? requested : '/onboarding';
+    return <Navigate to={destination} replace />;
   }
 
   return <>{children}</>;

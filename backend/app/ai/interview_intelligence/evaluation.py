@@ -117,7 +117,7 @@ def evaluate_interview_answer(
         provider_warning = "Provider feedback could not be validated against the answer."
     except (ValidationError, ValueError, TypeError) as exc:
         provider_warning = f"Provider output was invalid ({type(exc).__name__})."
-    except Exception as exc:  # provider adapters may raise transport-specific exceptions
+    except (RuntimeError, OSError, LookupError) as exc:  # provider adapters may raise transport-specific exceptions
         provider_warning = f"Evaluation provider failed ({type(exc).__name__})."
     return _deterministic_evaluation(question, clean_answer, rubric, provider_warning)
 

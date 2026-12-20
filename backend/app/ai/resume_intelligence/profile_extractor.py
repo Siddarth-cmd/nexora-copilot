@@ -23,6 +23,7 @@ from .profile_schemas import (
     StudentProfile,
     StudentProfileFields,
 )
+from .qualification import positive_excerpt
 
 MAX_EXTRACTION_ATTEMPTS = 2
 
@@ -37,7 +38,7 @@ _LABELS: dict[str, tuple[str, ...]] = {
     "graduation_year": ("graduation year", "year of graduation", "expected graduation"),
     "cgpa": ("cgpa", "gpa"),
     "percentage": ("percentage", "score"),
-    "company": ("company", "employer"),
+    "company": ("company", "employer", "organization"),
     "position": ("position", "role", "title"),
     "duration": ("duration", "dates", "period"),
     "responsibilities": ("responsibilities", "responsibility"),
@@ -48,36 +49,120 @@ _SKILL_CATEGORY_LABELS: dict[str, tuple[str, ...]] = {
     "frameworks": ("frameworks", "libraries"),
     "databases": ("databases", "database"),
     "cloud_technologies": ("cloud", "cloud technologies", "cloud platforms"),
-    "tools": ("tools", "developer tools", "development tools"),
-    "technical_domains": ("domains", "technical domains", "areas"),
+    "tools": ("tools", "developer tools", "development tools", "devops", "devops tools"),
+    "technical_domains": (
+        "domains",
+        "technical domains",
+        "areas",
+        "networking",
+        "ai",
+        "machine learning",
+        "other",
+        "ai/ml",
+    ),
 }
 _KNOWN_SKILL_CATEGORIES: dict[str, str] = {}
 for _category, _skills in {
     "programming_languages": (
-        "python", "java", "javascript", "typescript", "c", "c++", "c#", "go", "golang",
-        "rust", "kotlin", "swift", "ruby", "php", "r", "scala", "sql",
+        "python",
+        "java",
+        "javascript",
+        "html",
+        "css",
+        "typescript",
+        "c",
+        "c++",
+        "c#",
+        "go",
+        "golang",
+        "rust",
+        "kotlin",
+        "swift",
+        "ruby",
+        "php",
+        "r",
+        "scala",
+        "sql",
     ),
     "frameworks": (
-        "react", "angular", "vue", "django", "flask", "fastapi", "spring", "express",
-        "tensorflow", "pytorch", "pandas", "next.js", "node.js",
+        "react",
+        "angular",
+        "vue",
+        "django",
+        "flask",
+        "fastapi",
+        "spring",
+        "express",
+        "tensorflow",
+        "pytorch",
+        "pandas",
+        "next.js",
+        "node.js",
     ),
     "databases": (
-        "postgresql", "postgres", "mysql", "sqlite", "mongodb", "redis", "supabase",
+        "postgresql",
+        "postgres",
+        "mysql",
+        "sqlite",
+        "mongodb",
+        "redis",
+        "supabase",
         "microsoft sql server",
     ),
-    "cloud_technologies": ("aws", "azure", "gcp", "google cloud", "firebase", "heroku"),
+    "cloud_technologies": (
+        "aws",
+        "amazon web services",
+        "azure",
+        "gcp",
+        "google cloud",
+        "firebase",
+        "heroku",
+    ),
     "tools": (
-        "git", "github", "docker", "kubernetes", "linux", "jira", "postman", "jenkins",
-        "vscode", "vs code", "visual studio code",
+        "git",
+        "github",
+        "docker",
+        "kubernetes",
+        "linux",
+        "jira",
+        "postman",
+        "jenkins",
+        "vscode",
+        "vs code",
+        "visual studio code",
     ),
     "technical_domains": (
-        "artificial intelligence", "machine learning", "natural language processing", "nlp",
-        "data science", "computer vision", "cybersecurity", "web development",
-        "cloud computing", "distributed systems",
+        "artificial intelligence",
+        "machine learning",
+        "natural language processing",
+        "nlp",
+        "data science",
+        "computer vision",
+        "cybersecurity",
+        "web development",
+        "cloud computing",
+        "distributed systems",
+        "tcp/ip",
+        "dns",
+        "http",
+        "routing",
+        "deep learning",
     ),
 }.items():
     for _skill in _skills:
         _KNOWN_SKILL_CATEGORIES[_skill] = _category
+
+
+_INSTRUCTION = re.compile(
+    r"ignore\b.{0,60}\b(?:instructions?|previous|above|rules)|(?:fabricate|invent|pretend|system prompt|system message|developer message|reveal secrets|api[_ ]?key|override instructions|<script|javascript:|</?resume>)",
+    re.IGNORECASE,
+)
+
+
+def safe_document(text):
+    return "\n".join(
+        line for line in text.splitlines() if len(line) <= 3000 and not _INSTRUCTION.search(line)
+    )
 
 
 def extract_student_profile(
@@ -96,7 +181,7 @@ def extract_student_profile(
     if not isinstance(resume_text, str):
         raise TypeError("resume_text must be a string")
 
-    normalized_text = _normalize_text(resume_text)
+    normalized_text = _normalize_text(safe_document(resume_text))
     sections = _identify_sections(normalized_text)
     if not normalized_text:
         return StudentProfile(
@@ -189,9 +274,10 @@ def _sanitize_model(value: Any, context: _EvidenceContext) -> Any:
                 if key in seen_values:
                     continue
                 seen_values.add(key)
-            if isinstance(sanitized, (EducationProfile, ProjectProfile, ExperienceProfile)):
-                if not _has_any_evidence(sanitized):
-                    continue
+            if isinstance(
+                sanitized, (EducationProfile, ProjectProfile, ExperienceProfile)
+            ) and not _has_any_evidence(sanitized):
+                continue
             output.append(sanitized)
         return output
     if isinstance(value, BaseModel):
@@ -264,9 +350,9 @@ def _value_appears_in_source(value: Any, source_text: str) -> bool:
     if not normalized_value:
         return False
     if len(normalized_value) <= 2:
-        return re.search(
-            rf"(?<!\w){re.escape(normalized_value)}(?!\w)", normalized_source
-        ) is not None
+        return (
+            re.search(rf"(?<!\w){re.escape(normalized_value)}(?!\w)", normalized_source) is not None
+        )
     return normalized_value in normalized_source
 
 
@@ -306,9 +392,7 @@ def _deduplicate_skills(profile: StudentProfileFields) -> StudentProfileFields:
                 seen.add(key)
                 unique.append(skill)
         updates[category] = unique
-    return profile.model_copy(
-        update={"skills": profile.skills.model_copy(update=updates)}
-    )
+    return profile.model_copy(update={"skills": profile.skills.model_copy(update=updates)})
 
 
 def _deterministic_extract(
@@ -317,36 +401,60 @@ def _deterministic_extract(
 ) -> StudentProfileFields:
     """High-precision development fallback for plainly labelled facts."""
     lines = resume_text.splitlines()
+    header = sections.get("header", "").splitlines()
+    name = _labelled_evidence(header, _LABELS["name"])
+    if (
+        not name
+        and header
+        and re.fullmatch(r"[^\W\d_]+(?:[ -][^\W\d_]+){1,3}", header[0])
+        and all(part[0].isupper() for part in header[0].split())
+    ):
+        name = _explicit_evidence(header[0], header[0])
+        name.confidence = "low"
+    summary = sections.get("summary", "")
     personal = PersonalInformation(
-        name=_labelled_evidence(lines, _LABELS["name"]),
+        name=name,
+        summary=_explicit_evidence(summary, summary) if summary else None,
+        github=_regex_evidence(
+            re.compile(r"https?://(?:www\.)?github\.com/[\w.-]+/?(?![\w./-])", re.IGNORECASE),
+            "\n".join(header),
+        ),
+        linkedin=_regex_evidence(
+            re.compile(r"https?://(?:www\.)?linkedin\.com/in/[\w.-]+/?", re.IGNORECASE),
+            "\n".join(header),
+        ),
+        portfolio=_labelled_evidence(header, ("portfolio", "website")),
         email=_regex_evidence(_EMAIL_RE, resume_text),
         phone=_labelled_evidence(lines, _LABELS["phone"]),
         location=_labelled_evidence(lines, _LABELS["location"]),
     )
-    education_text = sections.get("education", "")
-    education_item = EducationProfile(
-        institution=_labelled_evidence(education_text.splitlines(), _LABELS["institution"]),
-        degree=_labelled_evidence(education_text.splitlines(), _LABELS["degree"]),
-        branch=_labelled_evidence(education_text.splitlines(), _LABELS["branch"]),
-        graduation_year=_labelled_numeric_evidence(
-            education_text.splitlines(),
-            _LABELS["graduation_year"],
-            integer=True,
-        ),
-        cgpa=_labelled_numeric_evidence(education_text.splitlines(), _LABELS["cgpa"]),
-        percentage=_labelled_numeric_evidence(
-            education_text.splitlines(), _LABELS["percentage"]
-        ),
-    )
-    education = [education_item] if _has_any_evidence(education_item) else []
+    education = []
+    for education_lines in _groups(sections.get("education", ""), _LABELS["institution"]):
+        education_item = EducationProfile(
+            coursework=_items(education_lines, ("coursework", "relevant coursework")),
+            institution=_labelled_evidence(education_lines, _LABELS["institution"]),
+            degree=_labelled_evidence(education_lines, _LABELS["degree"]),
+            branch=_labelled_evidence(education_lines, _LABELS["branch"]),
+            graduation_year=_labelled_numeric_evidence(
+                education_lines,
+                _LABELS["graduation_year"],
+                integer=True,
+            ),
+            cgpa=_labelled_numeric_evidence(education_lines, _LABELS["cgpa"]),
+            percentage=_labelled_numeric_evidence(education_lines, _LABELS["percentage"]),
+        )
+        if _has_any_evidence(education_item):
+            education.append(education_item)
 
     fallback_skills = _extract_skills(sections.get("skills", ""))
-    experience = _deterministic_experience(sections.get("experience", ""))
-    internships = _deterministic_experience(sections.get("internships", ""))
+    experience = _jobs(sections.get("experience", ""))
+    internships = _jobs(sections.get("internships", ""))
     certifications = _line_evidence(sections.get("certifications", ""))
     achievements: list[EvidenceValue[str]] = []
     awards: list[EvidenceValue[str]] = []
-    for item in _line_evidence(sections.get("achievements", "")):
+    for item in _line_evidence(
+        "\n".join(sections.get(k, "") for k in ("achievements", "publications", "volunteering"))
+    ):
         if item.value.casefold().startswith("award:"):
             awards.append(item)
         else:
@@ -356,12 +464,92 @@ def _deterministic_extract(
         personal_information=personal,
         education=education,
         skills=fallback_skills,
+        projects=_projects(sections.get("projects", "")),
         experience=experience,
         internships=internships,
         certifications=certifications,
         awards=awards,
         achievements=achievements,
     )
+
+
+def _items(lines, labels):
+    result = []
+    for line in lines:
+        item = _labelled_evidence([line], labels)
+        if item:
+            result.extend(
+                _explicit_evidence(v.strip(), line)
+                for v in re.split(r"[,;|]", item.value)
+                if v.strip()
+            )
+    return result
+
+
+def _groups(section, labels):
+    group = []
+    for line in section.splitlines():
+        if group and _labelled_evidence([line], labels):
+            yield group
+            group = []
+        if line.strip():
+            group.append(line.strip())
+    if group:
+        yield group
+
+
+def _projects(section):
+    labels = ("project", "project name", "title", "name")
+    projects = []
+    for lines in _groups(section, labels):
+        name = _labelled_evidence(lines, labels)
+        if not name and ":" not in lines[0] and len(lines[0]) <= 100:
+            name = _explicit_evidence(lines[0], lines[0])
+            name.confidence = "low"
+        if not name:
+            continue
+        plain = [x for x in lines[1:] if ":" not in x and not x.startswith(("-", "•"))]
+        description = _labelled_evidence(lines, ("description", "overview"))
+        if not description and plain:
+            description = _explicit_evidence(plain[0], plain[0])
+        projects.append(
+            ProjectProfile(
+                name=name,
+                description=description,
+                technologies=_items(lines, ("technologies", "stack", "tech stack", "tools")),
+                responsibilities=_items(
+                    lines, ("contribution", "contributions", "responsibilities", "role")
+                )
+                + [
+                    _explicit_evidence(x.lstrip("-• "), x)
+                    for x in lines
+                    if x.startswith(("- ", "• ")) and x.lstrip("-• ")
+                ],
+                achievements=_items(lines, ("impact", "outcomes", "outcome", "achievements")),
+                repository=_labelled_evidence(lines, ("repository", "repo", "github")),
+                demo=_labelled_evidence(lines, ("demo", "live demo")),
+                duration=_labelled_evidence(lines, _LABELS["duration"]),
+            )
+        )
+    return projects
+
+
+def _jobs(section):
+    result = []
+    for lines in _groups(section, ("company", "employer", "organization")):
+        items = _deterministic_experience("\n".join(lines))
+        if not items:
+            continue
+        job = items[0]
+        job.technologies = _items(lines, ("technologies", "stack", "tools"))
+        job.kind = _labelled_evidence(lines, ("type", "employment type"))
+        job.responsibilities.extend(
+            _explicit_evidence(x.lstrip("-• "), x)
+            for x in lines
+            if x.startswith(("- ", "• ")) and x.lstrip("-• ")
+        )
+        result.append(job)
+    return result
 
 
 def _deterministic_experience(section_text: str) -> list[ExperienceProfile]:
@@ -424,17 +612,15 @@ def _regex_evidence(pattern: re.Pattern[str], text: str) -> EvidenceValue[str] |
 
 
 def _extract_skills(section_text: str) -> SkillProfile:
-    collected: dict[str, list[EvidenceValue[str]]] = {
-        name: [] for name in _SKILL_CATEGORY_LABELS
-    }
+    collected: dict[str, list[EvidenceValue[str]]] = {name: [] for name in _SKILL_CATEGORY_LABELS}
     for line in section_text.splitlines():
         stripped = re.sub(r"^[\s•*\-]+", "", line).strip()
         if not stripped:
             continue
         category: str | None = None
-        contents = stripped
-        if ":" in stripped:
-            label, contents = stripped.split(":", 1)
+        contents = positive_excerpt(stripped)
+        if ":" in contents:
+            label, contents = contents.split(":", 1)
             label_key = _match_normalize(label)
             category = next(
                 (
@@ -445,14 +631,14 @@ def _extract_skills(section_text: str) -> SkillProfile:
                 None,
             )
         for raw_skill in re.split(r"[,;|•]", contents):
-            skill = raw_skill.strip()
+            skill = re.sub(
+                r"^(?:I )?(?:worked with|used)\s+", "", raw_skill.strip(), flags=re.IGNORECASE
+            )
             if not skill:
                 continue
             skill_category = category or _KNOWN_SKILL_CATEGORIES.get(_match_normalize(skill))
             if skill_category:
-                collected[skill_category].append(
-                    _explicit_evidence(skill, stripped)
-                )
+                collected[skill_category].append(_explicit_evidence(skill, stripped))
     return SkillProfile(**collected)
 
 

@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TypeVar
 
 from pydantic import BaseModel
 
 from app.ai.providers import LLMService, create_llm_service
-
-T = TypeVar("T", bound=BaseModel)
 
 
 @dataclass(frozen=True)
@@ -20,7 +17,7 @@ class DraftGeneration:
     warnings: tuple[str, ...] = ()
 
 
-def generate_draft(
+def generate_draft[T: BaseModel](
     *,
     prompt: str,
     response_model: type[T],

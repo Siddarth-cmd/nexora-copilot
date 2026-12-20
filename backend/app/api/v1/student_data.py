@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import hashlib
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import PurePosixPath
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, BackgroundTasks, File, Query, UploadFile
+from sqlalchemy import select, update
 
 from app.api.deps import CurrentUser
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.db.models.student_data import Resume, Task
 from app.db.repositories.student_data import ConsentRepository, ResumeRepository, TaskRepository
 from app.db.session import DbSession, get_sessionmaker, set_rls_identity
 from app.schemas.student_data import (
@@ -51,6 +54,7 @@ async def _background_parse(
     resume_id: uuid.UUID,
     filename: str,
     content: bytes,
+    assist: bool,
 ) -> None:
     async with get_sessionmaker()() as session:
         await set_rls_identity(session, user_id)
@@ -60,6 +64,7 @@ async def _background_parse(
             task_id=task_id,
             resume_id=resume_id,
             content=content,
+            assist=assist,
             filename=filename,
         )
 
@@ -85,14 +90,14 @@ async def update_consent(
     user: CurrentUser,
     db: DbSession,
 ) -> ConsentOut:
-    if consent_type != "resume_processing":
+    if consent_type not in {"resume_processing","external_ai","external_groq"}:
         raise AppError(422, "VALIDATION_ERROR", "This consent type is not available.")
     repo = ConsentRepository(db)
     if body.granted:
-        row = await repo.grant(_student_id(user))
+        row = await repo.grant(_student_id(user),consent_type)
     else:
-        row = await repo.withdraw(_student_id(user)) or await repo.get(
-            _student_id(user), "resume_processing"
+        row = await repo.withdraw(_student_id(user),consent_type) or await repo.get(
+            _student_id(user), consent_type
         )
     if row is None:
         raise AppError(404, "NOT_FOUND", "Consent record was not found.")
@@ -110,6 +115,7 @@ async def upload_resume(
     user: CurrentUser,
     db: DbSession,
     file: Annotated[UploadFile, File()],
+    assist: bool = False,
 ) -> ResumeUploadOut:
     settings = get_settings()
     student_id = _student_id(user)
@@ -124,8 +130,8 @@ async def upload_resume(
 
     filename = _safe_filename(file.filename)
     extension = filename.rsplit(".", 1)[-1].casefold() if "." in filename else ""
-    if extension not in {"pdf", "docx"}:
-        raise AppError(415, "UNSUPPORTED_MEDIA_TYPE", "Upload a PDF or DOCX resume.")
+    if extension not in {"pdf", "docx", "png", "jpg", "jpeg"}:
+        raise AppError(415, "UNSUPPORTED_MEDIA_TYPE", "Upload a PDF, DOCX, PNG or JPEG resume.")
 
     content = bytearray()
     while chunk := await file.read(_CHUNK_BYTES):
@@ -133,13 +139,40 @@ async def upload_resume(
         if len(content) > settings.resume_max_bytes:
             raise AppError(413, "PAYLOAD_TOO_LARGE", "The resume exceeds the 5 MiB limit.")
     raw = bytes(content)
+    if extension == "docx" and raw.startswith(bytes.fromhex("d0cf11e0a1b11ae1")):
+        raise AppError(415, "PROTECTED", "Remove encryption or export a standard DOCX.")
     if (extension == "pdf" and not raw.startswith(b"%PDF-")) or (
         extension == "docx" and not raw.startswith(b"PK")
+    ) or (extension == "png" and not raw.startswith(b"\x89PNG\r\n\x1a\n")) or (
+        extension in {"jpg", "jpeg"} and not raw.startswith(b"\xff\xd8\xff")
     ):
-        raise AppError(415, "UNSUPPORTED_MEDIA_TYPE", "The file content does not match PDF or DOCX.")
+        raise AppError(
+            415, "UNSUPPORTED_MEDIA_TYPE", "The file content does not match its file extension."
+        )
 
     repo = TaskRepository(db)
     await repo.lock_resume_parse_admission()
+    digest = hashlib.sha256(student_id.bytes + raw).hexdigest()
+    existing = await db.scalar(
+        select(Resume).where(Resume.student_id == student_id, Resume.fingerprint == digest)
+    )
+    if existing:
+        task = await db.scalar(
+            select(Task)
+            .where(
+                Task.student_id == student_id,
+                Task.resource_id == existing.id,
+                Task.kind == "resume_parse",
+            )
+            .order_by(Task.created_at.desc())
+            .limit(1)
+        )
+        if task and task.status != "failed":
+            return ResumeUploadOut(resume=existing, task=task_out(task), duplicate=True)
+        if existing.archived_at:
+            raise AppError(409, "ARCHIVED", "Restore the archived version before retrying.")
+    if await repo.count_live(kind="resume_parse") >= settings.resume_parse_max_concurrency:
+        raise AppError(429, "RATE_LIMITED", "Processing slots are occupied. Retry shortly.")
     since = datetime.now(UTC) - timedelta(hours=1)
     parses = await repo.count_since(
         student_id, kind="resume_parse", trigger="explicit", since=since
@@ -157,11 +190,14 @@ async def upload_resume(
         if extension == "pdf"
         else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     )
-    resume = await ResumeRepository(db).create(
+    if extension in {"png", "jpg", "jpeg"}:
+        media_type = "image/png" if extension == "png" else "image/jpeg"
+    resume = existing or await ResumeRepository(db).create(
         student_id,
         filename=filename,
         content_type=media_type,
         size_bytes=len(raw),
+        fingerprint=digest,
     )
     task = await repo.create(
         student_id,
@@ -177,6 +213,7 @@ async def upload_resume(
         resume.id,
         filename,
         raw,
+        assist,
     )
     return ResumeUploadOut(resume=resume, task=task_out(task))
 
@@ -194,13 +231,51 @@ async def get_resume(resume_id: uuid.UUID, user: CurrentUser, db: DbSession) -> 
     return resume
 
 
+@router.post("/resumes/{resume_id}/{action}", response_model=ResumeOut)
+async def manage_version(
+    resume_id: uuid.UUID,
+    action: Literal["activate", "archive", "restore"],
+    user: CurrentUser,
+    db: DbSession,
+):
+    uid = _student_id(user)
+    await TaskRepository(db).lock_resume_parse_admission()
+    resume = await ResumeRepository(db).get(uid, resume_id)
+    if not resume:
+        raise AppError(404, "NOT_FOUND", "Resume unavailable.")
+    if await TaskRepository(db).has_live_resource(uid, kind="resume_parse", resource_id=resume_id):
+        raise AppError(409, "BUSY", "Wait for processing to finish.")
+    if action == "activate":
+        if not resume.report or resume.archived_at:
+            raise AppError(409, "NOT_READY", "Choose an available processed version.")
+        await db.execute(
+            update(Resume).where(Resume.student_id == uid, Resume.active).values(active=False)
+        )
+    await db.execute(
+        update(Resume)
+        .where(Resume.id == resume_id, Resume.student_id == uid)
+        .values(
+            active=action == "activate",
+            archived_at=datetime.now(UTC) if action == "archive" else None,
+        )
+    )
+    await db.refresh(resume)
+    return resume
+
+
 @router.delete("/resumes/{resume_id}", status_code=204)
 async def delete_resume(resume_id: uuid.UUID, user: CurrentUser, db: DbSession) -> None:
     student_id = _student_id(user)
+    await TaskRepository(db).lock_resume_parse_admission()
+    resume = await ResumeRepository(db).get(student_id, resume_id)
+    if resume and resume.report.get("items"):
+        raise AppError(409, "EVIDENCE", "Archive versions with evidence to preserve history.")
     if await TaskRepository(db).has_live_resource(
         student_id, kind="resume_parse", resource_id=resume_id
     ):
-        raise AppError(409, "TASK_IN_PROGRESS", "The resume cannot be deleted while it is processing.")
+        raise AppError(
+            409, "TASK_IN_PROGRESS", "The resume cannot be deleted while it is processing."
+        )
     if not await ResumeRepository(db).delete(student_id, resume_id):
         raise AppError(404, "NOT_FOUND", "Resume was not found.")
 
@@ -212,9 +287,7 @@ async def list_tasks(
     status: Literal["queued", "running", "succeeded", "failed"] | None = Query(default=None),
     kind: str | None = Query(default=None),
 ) -> list[TaskOut]:
-    rows = await TaskRepository(db).list_for_student(
-        _student_id(user), status=status, kind=kind
-    )
+    rows = await TaskRepository(db).list_for_student(_student_id(user), status=status, kind=kind)
     return [task_out(row) for row in rows]
 
 

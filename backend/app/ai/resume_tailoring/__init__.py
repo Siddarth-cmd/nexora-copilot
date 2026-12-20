@@ -10,9 +10,9 @@ from .schemas import (
     TailoredEntry,
     TailoredResume,
     TailoredSkill,
+    TailoringEvidenceReference,
     TailoringPreferences,
     TailoringRequest,
-    TailoringEvidenceReference,
     ValidatedClaim,
     ValidationReport,
 )

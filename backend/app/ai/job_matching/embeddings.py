@@ -64,7 +64,9 @@ class SentenceTransformerEmbeddingProvider:
                 right = embeddings[index * 2 + 1]
                 score = sum(float(a) * float(b) for a, b in zip(left, right, strict=True))
                 if not math.isfinite(score) or not -1.00001 <= score <= 1.00001:
-                    raise EmbeddingProviderError("Embedding model returned an invalid cosine score.")
+                    raise EmbeddingProviderError(
+                        "Embedding model returned an invalid cosine score."
+                    )
                 scores.append(max(-1.0, min(1.0, score)))
             return scores
         except EmbeddingProviderError:
@@ -75,7 +77,7 @@ class SentenceTransformerEmbeddingProvider:
             raise _embedding_error(
                 "Sentence Transformers could not produce embeddings.",
                 diagnostic_exception_type=type(exc).__name__,
-        ) from None
+            ) from None
 
     def _get_model(self):
         with self._model_lock:
@@ -95,7 +97,7 @@ class SentenceTransformerEmbeddingProvider:
                     raise _embedding_error(
                         "Sentence Transformers could not load the configured model.",
                         diagnostic_exception_type=type(exc).__name__,
-        ) from None
+                    ) from None
             return self._model
 
 

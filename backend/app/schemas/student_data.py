@@ -2,9 +2,19 @@
 
 import uuid
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.career import (
+    Achievement,
+    Certification,
+    Education,
+    Experience,
+    Project,
+    Skill,
+    Strict,
+)
 
 
 class ConsentOut(BaseModel):
@@ -19,17 +29,55 @@ class ConsentUpdate(BaseModel):
 
 
 FactType = Literal[
-    "education", "skill", "project", "experience", "achievement", "certification"
+    "professional", "education", "skill", "project", "experience", "achievement", "certification"
 ]
 FactStatus = Literal["pending_confirmation", "confirmed", "archived"]
 
 
-class ProfileFactCreate(BaseModel):
-    type: FactType
-    data: dict[str, Any]
+class SkillInput(Strict):
+    type: Literal["skill"]
+    data: Skill
+
+
+class ProjectInput(Strict):
+    type: Literal["project"]
+    data: Project
+
+
+class ExperienceInput(Strict):
+    type: Literal["experience"]
+    data: Experience
+
+
+class CertificationInput(Strict):
+    type: Literal["certification"]
+    data: Certification
+
+
+class AchievementInput(Strict):
+    type: Literal["achievement"]
+    data: Achievement
+
+
+class EducationInput(Strict):
+    type: Literal["education"]
+    data: Education
+
+
+ProfileFactCreate = Annotated[
+    SkillInput
+    | ProjectInput
+    | ExperienceInput
+    | CertificationInput
+    | AchievementInput
+    | EducationInput,
+    Field(discriminator="type"),
+]
 
 
 class ProfileFactEdit(BaseModel):
+    expected_revision: int = Field(ge=1)
+    model_config = ConfigDict(extra="forbid")
     data: dict[str, Any]
 
 
@@ -42,6 +90,7 @@ class ProfileFactOut(BaseModel):
     status: FactStatus
     source: Literal["student", "resume"]
     revision: int
+    decisions: list[dict] = []
     ever_cited: bool
     confidence: str | None
     source_ref: dict[str, Any] | None
@@ -58,6 +107,7 @@ class ProfileFactOut(BaseModel):
             status=fact.status,
             source=fact.source,
             revision=fact.revision,
+            decisions=getattr(fact, "decisions", []) or [],
             ever_cited=fact.ever_cited,
             confidence=fact.confidence,
             source_ref=fact.source_ref,
@@ -68,7 +118,9 @@ class ProfileFactOut(BaseModel):
 
 
 class ConfirmFactsIn(BaseModel):
-    fact_ids: list[uuid.UUID]
+    model_config = ConfigDict(extra="forbid")
+    fact_ids: list[uuid.UUID] = Field(min_length=1, max_length=100)
+    expected_revisions: dict[uuid.UUID, int] | None = None
 
 
 class ConfirmFactsOut(BaseModel):
@@ -76,6 +128,7 @@ class ConfirmFactsOut(BaseModel):
 
 
 class ProfileFactRevisionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     revision: int
     data: dict[str, Any]
     created_at: datetime
@@ -88,6 +141,9 @@ class ResumeOut(BaseModel):
     filename: str
     content_type: str
     size_bytes: int
+    report: dict = {}
+    active: bool = False
+    archived_at: datetime | None = None
     extracted_fact_count: int | None = None
     created_at: datetime
 
@@ -109,6 +165,12 @@ class TaskOut(BaseModel):
 
 def task_out(task: Any) -> TaskOut:
     error_messages = {
+        "STUDIO_FAILED":"Generation failed. Check your profile and retry.",
+        "OCR_UNAVAILABLE": "Local OCR is unavailable. Install English language data or upload selectable text.",
+        "OCR_UNREADABLE": "OCR could not read the scan. Try a clearer, upright scan or selectable text.",
+        "OCR_REQUIRED": "No selectable text. OCR is required. Upload a text-based PDF or DOCX.",
+        "PROTECTED": "Remove the document password or export an unlocked copy.",
+        "DOCUMENT_LIMIT": "Document exceeds the page or expanded text limit. Upload a shorter copy.",
         "AI_TIMEOUT": "Resume processing took too long. Upload the file again.",
         "PARSE_FAILED": "The resume could not be parsed. Check the file and upload again.",
         "CONSENT_REVOKED": "Resume processing consent was withdrawn before processing finished.",
@@ -139,6 +201,7 @@ def task_out(task: Any) -> TaskOut:
 
 
 class ResumeUploadOut(BaseModel):
+    duplicate: bool = False
     resume: ResumeOut
     task: TaskOut
 

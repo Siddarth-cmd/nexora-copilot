@@ -24,8 +24,8 @@ from .schemas import (
     TailoredSkill,
     TailoringPreferences,
     TailoringRequest,
-    ValidationReport,
     ValidatedClaim,
+    ValidationReport,
 )
 from .validation import (
     SourceFact,

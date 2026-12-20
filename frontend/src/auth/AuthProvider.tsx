@@ -10,19 +10,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setSession(data.session);
-      setLoading(false);
-    });
-
-    // Keep the callback synchronous: Supabase warns against awaiting its own calls here.
+    // INITIAL_SESSION and subsequent changes share one ordered event stream.
+    let timer: number | undefined;
+    let generation = 0;
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
+      if (!active) return;
+      window.clearTimeout(timer);
+      const remaining = (next?.expires_at ?? 0) * 1000 - Date.now();
+      const current = ++generation;
+      if (next && remaining > 0 && _event === "INITIAL_SESSION") {
+        // Revalidate a restored browser session before rendering its workspace.
+        void supabase.auth.getUser(next.access_token).then(({ data }) => {
+          if (!active || generation !== current) return;
+          setSession(data.user?.id === next.user.id && Date.now() < (next.expires_at ?? 0) * 1000 ? next : null);
+          setLoading(false);
+        }).catch(() => {
+          if (!active || generation !== current) return;
+          setSession(null);
+          setLoading(false);
+        });
+        timer = window.setTimeout(() => setSession(null), remaining);
+        return;
+      }
+      setSession(remaining > 0 ? next : null);
+      if (remaining > 0) timer = window.setTimeout(() => setSession(null), remaining);
       setLoading(false);
     });
 
     return () => {
+      window.clearTimeout(timer);
       active = false;
       sub.subscription.unsubscribe();
     };

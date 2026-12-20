@@ -1,291 +1,137 @@
-import React, { useState } from 'react';
-import {
-  CheckCircle2,
-  Clock,
-  ExternalLink,
-  BookOpen,
-  Plus
-} from 'lucide-react';
-import { useApp } from '../../context/appContextDef';
-import { Panel, Button, Modal } from '../../components/common/UIComponents';
+import {useCallback,useState,type FormEvent} from 'react';
+import {Link,useSearchParams} from 'react-router-dom';
+import {Button,Panel,PanelBody,PanelHeader} from '../../components/common/UIComponents';
+import {apiFetch} from '../../lib/api';
+import {createProposal,getGoals,getGaps,getHistory,getRoadmaps,listProposals,options,patchActivity,patchPlan,roadmapPreview,saveGoals,type Activity,type Resource,type Goal,type Plan,type Proposal} from '../../lib/copilot';
+import { useResource } from '../workspace/useResource';
+import {Field,inputClass,RequestError,TimezoneSelect} from '../workspace/WorkspaceUI';
+import {formText,messageFor} from '../workspace/forms';
+import {eventInput} from '../workspace/calendarInput';
+import {ProposalCard} from '../assistant/ProposalCard';
 
-export const SkillRoadmapPage: React.FC = () => {
-  const { roadmapTasks, updateTaskStatus, addRoadmapTask } = useApp();
+type Job={id:string;archived:boolean;job:{title:string;company:string}};
+const loadJobs=(signal:AbortSignal)=>apiFetch<Job[]>('/api/v1/jobs',{signal});
+const split=(value:string)=>value.split(',').map(s=>s.trim()).filter(Boolean);
 
-  const [activeTab, setActiveTab] = useState<'All' | 'High' | 'Recommended' | 'Optional'>('All');
-  const [modalOpen, setModalOpen] = useState(false);
-
-  // New task form state
-  const [skillName, setSkillName] = useState('');
-  const [category, setCategory] = useState<'Frontend' | 'Backend' | 'Database' | 'Systems' | 'Behavioral'>('Backend');
-  const [priority, setPriority] = useState<'High' | 'Recommended' | 'Optional'>('High');
-  const [estimatedHours, setEstimatedHours] = useState(8);
-  const [reason, setReason] = useState('');
-
-  const filteredTasks = roadmapTasks.filter(t => {
-    if (activeTab === 'All') return true;
-    return t.priority === activeTab;
-  });
-
-  const completedCount = roadmapTasks.filter(t => t.status === 'Completed').length;
-  const progressPercent = Math.round((completedCount / roadmapTasks.length) * 100);
-
-  const handleCreateTask = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!skillName.trim() || !reason.trim()) return;
-
-    addRoadmapTask({
-      skillName: skillName.trim(),
-      category,
-      priority,
-      estimatedHours,
-      reason: reason.trim(),
-      targetRoles: ['Backend Engineer', 'Full Stack Developer'],
-      resources: [
-        { title: `${skillName.trim()} Documentation & Walkthrough`, type: 'Doc', link: 'https://docs.nexora.dev' }
-      ]
-    });
-
-    setSkillName('');
-    setReason('');
-    setModalOpen(false);
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="bg-white border border-charcoal-200 rounded-lg p-5 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-charcoal-900 tracking-tight">Personalized Skill Roadmap</h2>
-            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-steel-100 text-steel-800 border border-steel-200">
-              Gap Remediation Plan
-            </span>
-          </div>
-          <p className="text-xs text-charcoal-600 mt-1 max-w-2xl leading-relaxed">
-            Directly bridge identified gaps from target role postings and interview evaluations. Every task is tied to real opportunities in your pipeline.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setModalOpen(true)}
-            icon={<Plus className="w-3.5 h-3.5" />}
-          >
-            Add Personal Learning Task
-          </Button>
-        </div>
-      </div>
-
-      {/* Progress Metric Banner */}
-      <Panel className="p-4 bg-white">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
-          <div>
-            <span className="font-semibold text-charcoal-800">Roadmap Completion Progress:</span>
-            <span className="ml-2 font-bold text-steel-700">{completedCount} of {roadmapTasks.length} tasks completed ({progressPercent}%)</span>
-          </div>
-          <div className="w-full sm:w-64 bg-charcoal-100 h-2 rounded-full overflow-hidden">
-            <div className="bg-steel-600 h-full rounded-full transition-all duration-300" style={{ width: `${progressPercent}%` }} />
-          </div>
-        </div>
-      </Panel>
-
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto text-xs font-medium border-b border-charcoal-200 pb-2">
-        {(['All', 'High', 'Recommended', 'Optional'] as const).map(tab => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-3 py-1.5 rounded-md transition-colors ${
-              activeTab === tab ? 'bg-[#263747] text-white font-semibold' : 'text-charcoal-600 hover:bg-canvas-100'
-            }`}
-          >
-            {tab === 'All' ? `All Tasks (${roadmapTasks.length})` : `${tab} Priority`}
-          </button>
-        ))}
-      </div>
-
-      {/* Roadmap Tasks List */}
-      <div className="space-y-4">
-        {filteredTasks.map((task) => (
-          <Panel key={task.id} className="p-5 bg-white">
-            <div className="flex flex-col md:flex-row items-start justify-between gap-4">
-              <div className="flex items-start gap-3.5">
-                <button
-                  onClick={() => updateTaskStatus(task.id, task.status === 'Completed' ? 'Not started' : 'Completed')}
-                  className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center transition-colors ${
-                    task.status === 'Completed'
-                      ? 'bg-emerald-600 border-emerald-600 text-white'
-                      : 'border-charcoal-300 hover:border-steel-500 bg-white'
-                  }`}
-                  title={task.status === 'Completed' ? "Mark incomplete" : "Mark completed"}
-                >
-                  {task.status === 'Completed' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                </button>
-
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className={`font-bold text-sm ${task.status === 'Completed' ? 'line-through text-charcoal-600' : 'text-charcoal-900'}`}>
-                      {task.skillName}
-                    </h3>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-canvas-100 text-charcoal-700 border border-charcoal-200">
-                      {task.category}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
-                        task.priority === 'High'
-                          ? 'bg-red-50 text-red-800 border-red-200'
-                          : task.priority === 'Recommended'
-                          ? 'bg-amber-50 text-amber-800 border-amber-200'
-                          : 'bg-canvas-100 text-charcoal-600 border-charcoal-200'
-                      }`}
-                    >
-                      {task.priority} Priority
-                    </span>
-                    <span className="text-[11px] text-charcoal-600 flex items-center gap-1 font-mono">
-                      <Clock className="w-3 h-3" /> ~{task.estimatedHours} hrs
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-charcoal-700 leading-relaxed max-w-3xl">
-                    <span className="font-semibold text-charcoal-900">Why it matters:</span> {task.reason}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-charcoal-600">
-                    <span className="text-[11px] font-medium text-charcoal-700">Targeted Roles:</span>
-                    {task.targetRoles.map(r => (
-                      <span key={r} className="px-2 py-0.5 bg-canvas-50 border border-charcoal-200 rounded text-[10px]">
-                        {r}
-                      </span>
-                    ))}
-                    <span>•</span>
-                    <span className="text-[11px] text-steel-600 font-medium">Relevant to {task.relatedJobCount} matched jobs</span>
-                  </div>
-
-                  {/* Curated Resources */}
-                  {task.resources && task.resources.length > 0 && (
-                    <div className="pt-2 flex flex-wrap gap-2 text-xs">
-                      {task.resources.map(res => (
-                        <a
-                          key={res.title}
-                          href={res.link}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-charcoal-200 hover:border-steel-400 rounded text-[11px] text-steel-700 hover:text-steel-900 transition-colors shadow-subtle"
-                        >
-                          <BookOpen className="w-3 h-3 text-steel-600" />
-                          <span>{res.title}</span>
-                          <ExternalLink className="w-2.5 h-2.5 opacity-60" />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Status Switcher Tool */}
-              <div className="flex items-center gap-2 shrink-0 ml-8 md:ml-0 mt-2 md:mt-0">
-                <select
-                  value={task.status}
-                  onChange={(e) => updateTaskStatus(task.id, e.target.value as 'Not started' | 'In progress' | 'Completed')}
-                  className="bg-white border border-charcoal-200 rounded px-2.5 py-1 text-xs font-semibold text-charcoal-800 focus:outline-none focus:border-steel-500"
-                >
-                  <option value="Not started">Not started</option>
-                  <option value="In progress">In progress</option>
-                  <option value="Completed">Completed</option>
-                </select>
-              </div>
-            </div>
-          </Panel>
-        ))}
-      </div>
-
-      {/* Modal: Add Learning Task */}
-      <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title="Add Learning Goal to Skill Roadmap"
-        subtitle="Saved to your persistent development plan"
-        maxWidth="max-w-md"
-      >
-        <form onSubmit={handleCreateTask} className="space-y-3.5 text-xs">
-          <div>
-            <label className="block font-semibold text-charcoal-800 mb-1">Skill or Concept Name</label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Distributed Tracing with OpenTelemetry"
-              value={skillName}
-              onChange={(e) => setSkillName(e.target.value)}
-              className="w-full bg-white border border-charcoal-200 rounded p-2 text-charcoal-900"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-charcoal-800 mb-1">Category</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as 'Frontend' | 'Backend' | 'Database' | 'Systems' | 'Behavioral')}
-                className="w-full bg-white border border-charcoal-200 rounded p-2 text-charcoal-900"
-              >
-                <option value="Backend">Backend</option>
-                <option value="Frontend">Frontend</option>
-                <option value="Database">Database</option>
-                <option value="Systems">Systems</option>
-                <option value="Behavioral">Behavioral</option>
-              </select>
-            </div>
-            <div>
-              <label className="block font-semibold text-charcoal-800 mb-1">Priority</label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as 'High' | 'Recommended' | 'Optional')}
-                className="w-full bg-white border border-charcoal-200 rounded p-2 text-charcoal-900"
-              >
-                <option value="High">High Priority</option>
-                <option value="Recommended">Recommended</option>
-                <option value="Optional">Optional</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-semibold text-charcoal-800 mb-1">Estimated Hours</label>
-            <input
-              type="number"
-              min={1}
-              max={100}
-              value={estimatedHours}
-              onChange={(e) => setEstimatedHours(Number(e.target.value))}
-              className="w-full bg-white border border-charcoal-200 rounded p-2 text-charcoal-900"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-charcoal-800 mb-1">Why This Matters (Context / Roles)</label>
-            <textarea
-              rows={3}
-              required
-              placeholder="Why this skill is relevant for your target roles..."
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="w-full bg-white border border-charcoal-200 rounded p-2 text-charcoal-900 leading-relaxed"
-            />
-          </div>
-
-          <div className="pt-3 border-t border-charcoal-100 flex justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" size="sm">
-              Add to Roadmap
-            </Button>
-          </div>
-        </form>
-      </Modal>
-    </div>
-  );
-};
+function GoalForm({initial,roles,onSave}:{initial:Goal;roles:string[];onSave:(goal:Goal)=>void}) {
+ const [roleText,setRoleText]=useState(initial.roles.join(', '));
+ const [error,setError]=useState('');
+ const [busy,setBusy]=useState(false);
+ async function submit(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();const f=new FormData(e.currentTarget);setBusy(true);setError('');
+  try{const goal=await saveGoals({revision:initial.revision,roles:split(roleText),primary:formText(f,'primary')||null,experience:formText(f,'experience'),weekly_hours:Number(formText(f,'hours')),target_date:formText(f,'target')||null,interview_deadline:formText(f,'interview')||null,technologies:split(formText(f,'technologies')),priorities:split(formText(f,'priorities')),resource_types:split(formText(f,'resources')),budget:formText(f,'budget')});onSave(goal);}
+  catch(e){setError(messageFor(e));}finally{setBusy(false);}
+ }
+ return <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 planForm">
+  <h3 className="sm:col-span-2">What are you working toward?</h3>
+  <div className="sm:col-span-2"><Field label="Target roles (comma separated)"><input value={roleText} onChange={e=>setRoleText(e.target.value)} className={inputClass} list="role-options"/></Field><datalist id="role-options">{roles.map(r=><option key={r} value={r}/>)}</datalist><div className="flex flex-wrap gap-1 mt-2">{roles.map(r=><button type="button" key={r} className="border rounded text-xs px-2 py-1" onClick={()=>setRoleText(v=>[...new Set([...split(v),r])].join(', '))}>{r}</button>)}</div></div>
+  <Field label="Primary role"><input name="primary" defaultValue={initial.primary??''} className={inputClass} list="role-options"/></Field>
+  <Field label="Experience level"><select name="experience" defaultValue={initial.experience} className={inputClass}>{['fresher','internship','intermediate','advanced'].map(s=><option key={s}>{s}</option>)}</select></Field>
+  <h3 className="sm:col-span-2">Study schedule</h3>
+  <Field label="Weekly study hours"><input name="hours" type="number" min={1} max={40} defaultValue={initial.weekly_hours} className={inputClass}/></Field>
+  <Field label="Target completion date"><input name="target" type="date" defaultValue={initial.target_date??''} className={inputClass}/></Field>
+  <Field label="Interview deadline"><input name="interview" type="date" defaultValue={initial.interview_deadline??''} className={inputClass}/></Field>
+  <details className="sm:col-span-2 preferences93"><summary>Learning priorities, technologies & budget</summary><div className="grid sm:grid-cols-2 gap-3">
+  <Field label="Preferred technologies"><input name="technologies" defaultValue={initial.technologies.join(', ')} className={inputClass}/></Field>
+  <Field label="Learning priorities"><input name="priorities" defaultValue={initial.priorities.join(', ')} className={inputClass}/></Field>
+  <Field label="Preferred resource types"><input name="resources" defaultValue={initial.resource_types.join(', ')} className={inputClass}/></Field>
+  <Field label="Budget preference"><select name="budget" defaultValue={initial.budget} className={inputClass}><option>free-first</option><option>flexible</option></select></Field>
+  </div></details>
+  {error&&<RequestError message={error}/>}<Button type="submit" disabled={busy}>Save career goals</Button>
+ </form>;
+}
+function ActivityCard({activity:a,plan,resources,onUpdate,onProposal}:{activity:Activity;plan:Plan;resources:Resource[];onUpdate:(p:Plan)=>void;onProposal:(p:Proposal)=>void}){
+ const [error,setError]=useState('');
+ const [busy,setBusy]=useState(false);
+ async function update(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();setBusy(true);setError('');const f=new FormData(e.currentTarget);
+  try{onUpdate(await patchActivity(plan,a.id,{status:formText(f,'status'),notes:formText(f,'notes'),hours:Number(formText(f,'hours')),week:Number(formText(f,'week')),reason:formText(f,'reason')||undefined,evidence_id:formText(f,'evidence')||undefined}));}
+  catch(failure){setError(messageFor(failure));}finally{setBusy(false);}
+ }
+ async function request(kind:string,extra:Record<string,unknown>){
+  setBusy(true);setError('');
+  try{onProposal(await createProposal({kind,context:{scope:'roadmap',roadmap_id:plan.id,job_id:plan.context.job_id},...extra}));}
+  catch(e){setError(messageFor(e));}finally{setBusy(false);}
+ }
+ return <div className="border rounded-lg p-3 space-y-2">
+  <div className="flex flex-wrap justify-between gap-2 text-sm"><b>{a.topic}</b><span>{a.phase} · priority {a.priority} · week {a.week} · {a.hours} h estimated · {a.status}</span></div>
+  <p className="text-sm">{a.objective}</p><p className="text-xs">{a.reason}</p><p className="text-sm">{a.practice}</p><p className="text-xs">Expected outcome: {a.outcome}</p>
+  {resources.filter(r=>a.resource_ids?.includes(r.id)||(!a.resource_ids&&r.topic.toLowerCase()===a.topic.toLowerCase())).map(r=><p key={r.id} className="text-sm"><a className="underline" href={r.url} target="_blank" rel="noreferrer">{r.title}</a> · {r.source} · {r.cost}</p>)}
+  {a.prerequisites.length>0&&<p className="text-xs">Prerequisites: {a.prerequisites.map(id=>plan.activities.find(t=>t.id===id)?.topic??id).join(', ')}</p>}
+  {a.project&&<details><summary>Project recommendation</summary><p>Skills: {a.project.skills.join(', ')}</p><p>Suggested stack: {a.project.stack.join(', ')}</p><p>Core requirements: {a.project.requirements.join(', ')}</p><p>Validation: {a.project.validation}</p></details>}
+  {error&&<RequestError message={error}/>}
+  {a.status!=='archived'&&plan.status!=='archived'&&<details><summary>Edit activity</summary><form className="grid sm:grid-cols-2 gap-2 mt-2" onSubmit={update}>
+   <Field label="Activity status"><select name="status" defaultValue={a.status} className={inputClass}>{['not_started','in_progress','completed','skipped','blocked'].map(s=><option key={s}>{s}</option>)}</select></Field>
+   <Field label="Estimated hours"><input name="hours" type="number" min={1} max={40} defaultValue={a.hours} className={inputClass}/></Field>
+   <Field label="Study week"><input name="week" type="number" min={1} max={520} defaultValue={a.week} className={inputClass}/></Field>
+   <Field label="Skip or block reason"><input name="reason" defaultValue={a.skip_reason??''} className={inputClass}/></Field>
+   <Field label="Learning notes"><textarea name="notes" defaultValue={a.notes} className={inputClass}/></Field>
+   <Field label="Confirmed evidence ID (optional)"><input name="evidence" defaultValue={a.evidence?.id??''} className={inputClass}/></Field>
+   <Button type="submit" disabled={busy}>Save activity</Button>
+  </form></details>}
+  {a.status!=='archived'&&<div className="space-y-2">
+   <Button type="button" variant="outline" disabled={busy} onClick={()=>void request('targeted_practice',{topic:a.topic})}>Preview targeted interview</Button>
+   <details><summary>Schedule study</summary><form className="grid sm:grid-cols-2 gap-2 mt-2" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void request('schedule_study',{topic:a.id,time:eventInput(f).start,timezone:formText(f,'timezone')});}}>
+    <Field label="Study date"><input name="date" type="date" required className={inputClass}/></Field><Field label="Study time"><input name="time" type="time" required className={inputClass}/></Field><Field label="Timezone"><TimezoneSelect/></Field><Button type="submit" disabled={busy}>Preview study session</Button>
+   </form></details>
+  </div>}
+ </div>;
+}
+export function SkillRoadmapPage(){
+ const [params]=useSearchParams();
+ const goals=useResource(getGoals), catalogue=useResource(options), plans=useResource(getRoadmaps), jobs=useResource(loadJobs), proposals=useResource(listProposals);
+ const [goal,setGoal]=useState<Goal>();
+ const [selected,setSelected]=useState(params.get('plan')??'');
+ const [jobId,setJobId]=useState(params.get('job')??'');
+ const [assist,setAssist]=useState(false);
+ const [priority,setPriority]=useState('');
+ const [latest,setLatest]=useState<Plan>();
+ const [pending,setPending]=useState<Proposal>();
+ const [error,setError]=useState('');
+ const [busy,setBusy]=useState(false);
+ const plan=latest&&(!selected||latest.id===selected)?latest:plans.data?.find(p=>p.id===selected)||plans.data?.find(p=>p.status==='active');
+ const gapsLoad=useCallback((signal:AbortSignal)=>getGaps(jobId,signal),[jobId]);
+ const gaps=useResource(gapsLoad);
+ const historyLoad=useCallback((signal:AbortSignal)=>plan?getHistory(plan.id,signal):Promise.resolve([]),[plan]);
+ const history=useResource(historyLoad);
+ async function preview(revise:boolean){setBusy(true);setError('');try{setPending(await roadmapPreview({roadmap_id:revise?plan?.id:undefined,job_id:jobId||plan?.context.job_id||undefined,assist}));}catch(e){setError(messageFor(e));}finally{setBusy(false);}}
+ function changed(p:Proposal){setPending(p);if(p.status==='executed'){setLatest(undefined);plans.reload();history.reload();proposals.reload();if(p.result?.id&&p.result.path?.includes('/roadmap?plan='))setSelected(p.result.id);}}
+ async function status(value:string){if(!plan)return;try{setLatest(await patchPlan(plan,{status:value}));plans.reload();}catch(e){setError(messageFor(e));}}
+ const active=plan?.activities.filter(a=>a.status!=='archived')??[];
+ const completed=active.filter(a=>a.status==='completed').length;
+ return <div className="desk journey space-y-4"><h2 className="text-2xl font-extrabold">Career Roadmap Centre</h2><p className="text-sm text-charcoal-600">Set learning goals, review evidence gaps and plan practical preparation.</p>
+  {error&&<RequestError message={error}/>}
+  {(plans.loading||goals.loading)&&<p role="status">Loading goals and activities…</p>}
+  {plans.error&&<RequestError message={messageFor(plans.error)} retry={plans.reload}/>}
+  {goals.error&&<RequestError message={messageFor(goals.error)} retry={goals.reload}/>}
+  <div className="goal93"><div><small>LEARNING GOAL</small><h3>{(goal??goals.data)?.primary||'Choose a target role'}</h3></div>
+  {plan&&<div>{completed} of {active.length} activities complete<progress aria-label="Activities completed" value={completed} max={active.length||1}/></div>}</div>
+  <details open={!plan}><summary>Career goals</summary><Panel><PanelBody>{(goal??goals.data)&&<GoalForm key={(goal??goals.data)!.revision} initial={(goal??goals.data)!} roles={catalogue.data?.roles??[]} onSave={g=>{setGoal(g);gaps.reload();}}/>}</PanelBody></Panel></details>
+  <details open={!plan}><summary>Skill gaps and reviewed opportunity</summary><Panel><PanelBody className="space-y-2">
+   <Field label="Target opportunity"><select value={jobId} onChange={e=>setJobId(e.target.value)} className={inputClass}><option value="">Career goals only</option>{jobs.data?.filter(j=>!j.archived).map(j=><option value={j.id} key={j.id}>{j.job.title} · {j.job.company}</option>)}</select></Field>
+   {gaps.error&&<RequestError message={messageFor(gaps.error)} retry={gaps.reload}/>}
+   {gaps.data?.gaps.length===0&&<p className="text-sm">No gaps are recorded for the selected scope.</p>}
+   {gaps.data?.gaps.map((g,i)=><div key={i} className="border-b py-2 text-sm"><b>{g.topic}</b> · {g.category}<p>{g.reason}</p></div>)}
+   <label className="block text-sm"><input type="checkbox" checked={assist} onChange={e=>setAssist(e.target.checked)}/> Use consented AI to prioritize a verified learning focus</label>
+   <div className="flex flex-wrap gap-2"><Button disabled={busy||!goals.data||!plans.data} onClick={()=>void preview(false)}>Generate roadmap preview</Button>{plan&&<Button disabled={busy} variant="outline" onClick={()=>void preview(true)}>Preview roadmap revision</Button>}</div>
+  </PanelBody></Panel></details>
+  {pending&&<ProposalCard key={pending.id+pending.status} initial={pending} onChange={changed}/>}
+  <Panel><PanelHeader title="Your roadmaps"/><PanelBody className="space-y-3">
+   {plans.data?.length===0&&<p>No learning roadmaps yet.</p>}
+   <select aria-label="Select roadmap" className={inputClass} value={plan?.id??''} onChange={e=>{setSelected(e.target.value);setLatest(undefined);}}><option value="">Choose roadmap</option>{plans.data?.map(p=><option key={p.id} value={p.id}>{p.title} · {p.status}</option>)}</select>
+   {plan&&<><p className="font-bold">{plan.title} · {plan.status} · revision {plan.revision}</p><p>{completed}/{active.length} activities completed · {active.filter(a=>!['completed','skipped'].includes(a.status)).reduce((n,a)=>n+a.hours,0)} estimated hours remaining</p>
+    <progress className="w-full" value={completed} max={active.length||1}/>
+    <div className="flex gap-2 flex-wrap">{['active','paused','archived'].filter(s=>s!==plan.status).map(s=><Button key={s} variant="outline" onClick={()=>void status(s)}>{s==='active'?'Activate':s==='paused'?'Pause':'Archive'} roadmap</Button>)}</div>
+    <Field label="Priority filter"><select className={inputClass} value={priority} onChange={e=>setPriority(e.target.value)}><option value="">All priorities</option>{[1,2,3].map(n=><option key={n} value={n}>{n}</option>)}</select></Field>
+    <div className="milestones93 space-y-3">{plan.activities.filter(a=>!priority||String(a.priority)===priority).map(a=><ActivityCard key={a.id+plan.revision} activity={a} plan={plan} resources={catalogue.data?.resources??[]} onUpdate={p=>{setLatest(p);plans.reload();history.reload();}} onProposal={setPending}/>)}</div>
+    <form className="space-y-2" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void createProposal({kind:'add_activity',context:{scope:'roadmap',roadmap_id:plan.id},topic:formText(f,'topic'),hours:Number(formText(f,'hours'))}).then(setPending).catch(e=>setError(messageFor(e)));}}>
+     <Field label="Add learning topic"><input name="topic" required className={inputClass}/></Field><Field label="Effort (hours)"><input type="number" name="hours" min={1} max={40} defaultValue={2} className={inputClass}/></Field><Button type="submit">Preview custom activity</Button>
+    </form>
+    <details><summary>Roadmap revision history</summary>{history.data?.map(h=><details key={h.revision} className="p-2"><summary>Revision {h.revision} · {new Date(h.created_at).toLocaleString()}</summary><pre className="text-xs whitespace-pre-wrap break-all">{JSON.stringify(h.snapshot,null,2)}</pre></details>)}</details>
+   </>}
+  </PanelBody></Panel>
+  <Panel><PanelHeader title="Learning resources"/><PanelBody className="space-y-2">{catalogue.data?.resources.map(r=><div className="border-b text-sm py-2" key={r.id}><a className="font-semibold underline" href={r.url} target="_blank" rel="noreferrer">{r.title}</a> · {r.topic} · {r.source}<p className="text-xs">{r.type} · {r.cost} · {r.verification} {r.verified_at}</p></div>)}</PanelBody></Panel>
+  <Panel><PanelHeader title="Pending action previews"/><PanelBody className="space-y-2">{proposals.data?.filter(p=>p.status==='proposed'&&['create_roadmap','revise_roadmap','add_activity','schedule_study','targeted_practice'].includes(p.kind)).map(p=><ProposalCard key={p.id+p.status} initial={p} onChange={changed}/>)}</PanelBody></Panel>
+  <Link to="/app/interview-prep" className="underline">Practice interview topics</Link>
+ </div>;
+}

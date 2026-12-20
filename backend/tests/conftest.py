@@ -3,6 +3,8 @@ from collections.abc import Callable
 from typing import TypeVar
 
 # Test environment: set BEFORE the app is imported. Real env vars override any .env file.
+os.environ["APP_ENV"] = "test"
+os.environ["GEMINI_API_KEY"] = ""
 os.environ["SUPABASE_URL"] = "https://testref.supabase.co"
 os.environ["SUPABASE_JWT_AUDIENCE"] = "authenticated"
 os.environ["SUPABASE_JWT_SECRET"] = "test-hs256-secret-with-at-least-32-bytes!!"

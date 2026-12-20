@@ -15,8 +15,8 @@ from .profile_schemas import (
 from .schemas import ParsedResume
 
 __all__ = [
-    "EvidenceValue",
     "EducationProfile",
+    "EvidenceValue",
     "ExperienceProfile",
     "ParsedResume",
     "PersonalInformation",

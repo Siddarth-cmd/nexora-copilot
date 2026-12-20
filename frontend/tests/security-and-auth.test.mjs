@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { FRONTEND_ROOT, withViteSsr } from "./helpers/loadTs.mjs";
+import { FRONTEND_ROOT } from "./helpers/loadTs.mjs";
 
 function makeJwt(payload) {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
@@ -11,8 +11,8 @@ function makeJwt(payload) {
 }
 
 test("assertPublicKey rejects secret and service_role keys and accepts public keys", async () => {
-  await withViteSsr(async (load) => {
-    const { assertPublicKey } = await load("/src/lib/keyValidation.ts");
+  {
+    const { assertPublicKey } = await import("../src/lib/keyValidation.ts");
 
     assert.throws(
       () => assertPublicKey("sb_secret_test_value_12345"),
@@ -28,7 +28,8 @@ test("assertPublicKey rejects secret and service_role keys and accepts public ke
     const anonJwt = makeJwt({ role: "anon", iss: "supabase" });
     assert.doesNotThrow(() => assertPublicKey(anonJwt));
     assert.doesNotThrow(() => assertPublicKey("sb_publishable_demo_key_123"));
-  });
+    assert.throws(() => assertPublicKey("invalid"));
+  }
 });
 
 test(".env.example defines required public env vars and never secrets", () => {
@@ -80,3 +81,9 @@ test("built bundle contains no leaked sb_secret_ tokens or supabase REST calls",
   }
 });
 
+
+test("legacy fixtures cannot read or clear shared storage and reset on account change", () => {
+  const source = fs.readFileSync(path.join(FRONTEND_ROOT, "src/context/AppContext.tsx"), "utf8");
+  assert.doesNotMatch(source, /localStorage|sessionStorage/);
+  assert.match(source, /DemoProvider key=.user\?\.id/);
+});

@@ -117,7 +117,7 @@ export interface Job {
   department: string;
 }
 
-export type ApplicationStage = 
+export type ApplicationStage = 'Ready for review' | 'Approved' | 'Offer accepted' | 'Offer declined' | 'Closed'
   | 'Interested'
   | 'Preparing'
   | 'Awaiting approval'

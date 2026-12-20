@@ -11,7 +11,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.profile import Profile
 
 EDITABLE_FIELDS = frozenset(
-    {"full_name", "batch_year", "cgpa", "backlogs", "branch", "eligible_locations"}
+    {
+        "full_name",
+        "batch_year",
+        "cgpa",
+        "backlogs",
+        "branch",
+        "eligible_locations",
+        "details",
+        "preferences",
+        "grading_scale",
+        "onboarding_step",
+    }
 )
 
 
@@ -48,5 +59,6 @@ class ProfileRepository:
             .where(Profile.id == student_id)
             .values(**fields, updated_at=func.now())
             .returning(Profile)
+            .execution_options(populate_existing=True)
         )
         return result.scalar_one_or_none()

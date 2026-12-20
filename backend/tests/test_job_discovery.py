@@ -14,9 +14,9 @@ from app.ai.job_intelligence import (
     JobProviderResponseError,
     MockJobProvider,
     RemotiveJobProvider,
+    create_job_provider_from_env,
     normalize_job,
     normalize_jobs,
-    create_job_provider_from_env,
     search_jobs,
 )
 

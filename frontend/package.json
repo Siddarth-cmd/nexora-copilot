@@ -7,17 +7,23 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
+    "bot-avatars": "^0.2.2",
     "clsx": "^2.1.1",
+    "distortion-waves": "^0.1.0",
     "lucide-react": "^0.460.0",
+    "metal-fx": "^2.0.11",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^6.28.0",
-    "tailwind-merge": "^2.5.4"
+    "react-router-dom": "^7.18.7",
+    "tailwind-merge": "^2.5.4",
+    "thinking-orbs": "^0.3.2",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
@@ -27,6 +33,7 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.1.2",
     "autoprefixer": "^10.4.20",
     "babel-plugin-react-compiler": "^1.0.0",

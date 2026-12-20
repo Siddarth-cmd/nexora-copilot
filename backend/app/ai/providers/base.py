@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Generic, Protocol, TypeVar
+from typing import Protocol, TypeVar
 
 from pydantic import BaseModel
 
@@ -62,7 +62,7 @@ class LLMProvider(Protocol):
 
 
 @dataclass(frozen=True)
-class LLMResult(Generic[T]):
+class LLMResult[T: BaseModel]:
     """Output plus provenance so callers can disclose deterministic fallbacks."""
 
     value: T

@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
-from typing import Any
+from collections.abc import Sequence
 
 from .normalizer import JobNormalizationError, normalize_jobs
 from .providers import (
@@ -109,6 +108,4 @@ def _location_matches(job: JobListing, location: str) -> bool:
     if target in job_location:
         return True
     global_locations = ("worldwide", "anywhere", "global")
-    if job.work_mode == "remote" and any(value in job_location for value in global_locations):
-        return True
-    return False
+    return bool(job.work_mode == "remote" and any(value in job_location for value in global_locations))

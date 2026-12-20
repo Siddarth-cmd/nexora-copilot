@@ -1,3 +1,5 @@
+import {loadStudentSettings} from "../../lib/studentSettings";
+import {useResource} from "./useResource";
 import type { ReactNode } from 'react';
 import { Button } from '../../components/common/UIComponents';
 
@@ -15,4 +17,11 @@ export function RequestError({ message, retry }: { message: string; retry?: () =
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block text-sm font-medium text-charcoal-800">{label}{children}</label>;
+}
+
+export function TimezoneSelect(){
+ const {data}=useResource(loadStudentSettings);
+ const zone=data?.timezone??'Asia/Kolkata';
+ const choices=[...new Set([zone,'Asia/Kolkata','UTC',Intl.DateTimeFormat().resolvedOptions().timeZone])];
+ return <select name="timezone" key={zone} defaultValue={zone} className={inputClass}>{choices.map(value=><option key={value}>{value}</option>)}</select>;
 }

@@ -1,0 +1,149 @@
+{
+  "phase": "9.3",
+  "status": "OWNER APPROVED — DESIGN FROZEN — LOCALLY VERIFIED WITH DOCUMENTED LIMITATIONS.",
+  "branch": "v2-development",
+  "local_tag": "phase-9.3-owner-approved",
+  "internal_score": 95,
+  "scope": "Local Windows workspace, isolated synthetic test records",
+  "regression": {
+    "backend_passed": 642,
+    "backend_warnings": 2,
+    "frontend_passed": 50,
+    "browser_passed": 37,
+    "journey_checks_passed": 221,
+    "responsive_pairs_passed": 190,
+    "windows_cycles": 3,
+    "recovery_probes": 24,
+    "keyboard_checks": 22,
+    "lint_exit": 0,
+    "typescript_exit": 0
+  },
+  "groq": {
+    "final_assisted": 2,
+    "final_turns": 2,
+    "all_assisted": 4,
+    "all_turns": 6,
+    "earlier_fallbacks": 2
+  },
+  "performance": {
+    "file": "adjusted",
+    "loops": 95,
+    "seconds": 1815.451,
+    "errors": 0,
+    "gpuCPU": 4502.9,
+    "gpuCores": 2.48,
+    "rendererCPU": 259.8,
+    "heroFrames": 20836,
+    "medianOfHeroP50": 16.7,
+    "medianOfHeroP95": 50.1,
+    "worstP95": 566.7000000000007,
+    "idleHeapMB": [
+      10.61,
+      13.14,
+      13.41
+    ],
+    "heapLast10MB": [
+      13.38,
+      13.4,
+      13.39,
+      13.41,
+      13.4,
+      13.4,
+      13.43,
+      13.4,
+      13.43,
+      13.41
+    ],
+    "idleRanges": {
+      "canvas": [
+        0,
+        0
+      ],
+      "Nodes": [
+        508,
+        508
+      ],
+      "JSEventListeners": [
+        216,
+        216
+      ],
+      "pending": [
+        1,
+        1
+      ],
+      "Documents": [
+        4,
+        4
+      ]
+    },
+    "resources": {
+      "contexts": 98,
+      "lost": 98,
+      "forced": 98,
+      "meteor": 95,
+      "meteorLost": 95,
+      "createTexture": 789,
+      "deleteTexture": 409,
+      "createBuffer": 2653,
+      "deleteBuffer": 2653,
+      "createProgram": 681,
+      "deleteProgram": 680,
+      "createFramebuffer": 500,
+      "deleteFramebuffer": 215,
+      "createRenderbuffer": 192,
+      "deleteRenderbuffer": 192,
+      "createShader": 1362,
+      "deleteShader": 1156
+    }
+  },
+  "local_sha256": {
+    "frontend/src/styles/index.css": "24faaa11336f144af6b15aa13fe28a3f704962728dbbc5de967900f64ea2f5ef",
+    "Check-Nexora.ps1": "e8267717f749217f96cb0a64f31de98f9f8ecb404046a753cecbdad7e0fa7f3c",
+    "Nexora-Tools.ps1": "af6372e1ece95a616e57f823f9087e9c9b6f658d20d4ceca0cea74ef8325a375",
+    "Start-Nexora.ps1": "980c33007b2d279b58e8240e0403a62e306506230d912bb12e7886b50ea5bcc9",
+    "Stop-Nexora.ps1": "0b0456327b189c8432795e8ddd90f4e53882c5ed405150a475df30cbae4d13a3",
+    "Start-Nexora.bat": "33cfaf6f68f30e2bda562b3f4f592d8ca5a3990b826d6e87ffd3e27071b6230a",
+    "../../outputs/Check Nexora Phase 9.2.cmd": "4a601b458a3c51eefbb06b1809ccf4b26ddb71e8f147fca5ce593dc9b57a183f",
+    "../../outputs/Start Nexora Phase 9.2.cmd": "02b138504d980c21a77d106c820feb5af335aa8a79e5a874a9f5507b17ec4a35",
+    "../../outputs/Stop Nexora Phase 9.2.cmd": "7a0b725f04469e3a4c823d105d99a68c17eb4053f74c6cdcfb0b489af4d46915",
+    "backend/alembic/versions/0001_baseline_app_role_grants.py": "476044dea1a733fb1e4f67037f34faa6a3a7f71544d39fb7f27aa91b33f3170a",
+    "backend/alembic/versions/0002_profiles.py": "a998148f6a6f3af9f285a9717c4e2ed8c142c77e7498b19985e01d9b7b45a8fb",
+    "backend/alembic/versions/0003_student_data_foundation.py": "b5932228885d18c2f62282d5e932120a2b43d5462ae586e6fdef9cafa330b34a",
+    "backend/alembic/versions/0004_task_recovery.py": "7635a5ac496e3604d71258b5aef67626a6679326539e4d74a4cd9383e3adb704",
+    "backend/alembic/versions/0005_application_tracker.py": "07a049d6e6b06d38b4b596495453d7b4deda3956ee4e11f6650aa6fd7a3685b8",
+    "backend/alembic/versions/0006_readiness.py": "4ba0485b403e20e742e941ba6c828132d79dd121b31bd12e962a162d9eaa3673",
+    "backend/alembic/versions/0007_career.py": "9262921c936c85f0df8213ef5ee757074ce636d26f03ce64325fc1b382b619a4",
+    "backend/alembic/versions/0008_resume_review.py": "eb5d9cdacc4df62010d2f1c6f52843a671d3344bfaa76f62e4b7892063d7d0d6",
+    "backend/alembic/versions/0009_opportunities.py": "84f134c6409224d715bd0f8cf14fe66782ebeddc3cb912528b8c5d413a6cf670",
+    "backend/alembic/versions/0010_documents.py": "a9a61872e477def9e4525d74599d212802c5bffb8301022111b65ef43bf1323f",
+    "backend/alembic/versions/0011_ai_controls.py": "2d5e798eac2649808119064669aac7b2ed628f6bb4cbccaf4bc1d14b33febb2e",
+    "backend/alembic/versions/0012_groq_consent.py": "7a2dc3341c6004c3719f303aaa1411393f763e70cc44cd2fe54a514be413a480",
+    "backend/alembic/versions/0013_application_workspace.py": "64f4cf4079bbd0c8b104315b88d1a2ca229ec06a3aa2cbd2a3325a5f307339a9",
+    "backend/alembic/versions/0014_interview_coach.py": "3efbca3358c3d2c92481b01a1e4707a50f05af8d4e03b4546669289e676a5f36",
+    "backend/alembic/versions/0015_career_copilot.py": "873feb76c2b26c8361f0ec00ab22efde447891dde39588a521e9240834974028",
+    "backend/alembic/versions/0016_copilot_privacy.py": "bcf184143e3f4e2a6a4e7c473bd9593602dd3fb8a6f75ae36dbf3271d4d23f47",
+    "backend/alembic/versions/0017_student_settings.py": "b7ef20ae55c6e860c932ebdef45c184504d52d768db90c4777104783990be1a3"
+  },
+  "production_css_sha256": "93082df1c1637829268958cacf5f5aac1f7004bdc39625c279cd76ec1ee55de3",
+  "evidence_sha256": {
+    "last/backend.log": "59522759c226c3c97b70eb192aa6c64cfdc83bab6cf4e9af69284c8ee3c9570f",
+    "last/frontend.log": "6005212a0808ac28238db10a1fff8cebafbb577801c9308fadf23b7022d05116",
+    "last/final.log": "d9095532c905cde33c531b3ae8f7499b18f4cda2f05cfee343119af7f9d0f09b",
+    "last/journeys/final.log": "d094f4398499e25e8b1a87b719d3fea7e2e361176ebcf56f1f1132106a641639",
+    "last/cycles.log": "2c02476c0326eeb7c19bd9223910b7981b3d1b1687c1d6468fe5a290b6479a75",
+    "responsive.json": "5f95d3838d806622d5752e6943a88f82d8e25f6ff3292a4ebab46c008248e843",
+    "targeted.json": "17794b1de0979abb944f2d892a3dbc7872fbd41cc2e1db08e5182cabc4b57f0e",
+    "keyboard.json": "15a9b963d99252d07109719ce2da3383cdb8a29b5593fabde5f7d0b7d0e0b476",
+    "states-last.json": "73ab2fb51b5d9b432e4ceca84a864ce4ddd45eb42dac477972ed6b9fd2afda3d",
+    "last/groq-acceptance.log": "27dcd80381386a60933229aa9e8d237135d67a74a999776f1b420a0305ec15c4",
+    "performance.json": "3f684d4777f4a627b2076326729b9a5fb1c0452d0197bc753b3202654dc24db0",
+    "stylesheet.json": "77cdf7156ccd3712271afec6ffed62eb6d642b2d8b4130a428f70ffff838c5fc"
+  },
+  "limitations": [
+    "Software rendering only",
+    "Independent assistive technology and physical devices pending",
+    "Provider rejection and local fallback remain possible",
+    "No hosted or release approval"
+  ],
+  "next_phase": "10 awaiting separate owner specification"
+}

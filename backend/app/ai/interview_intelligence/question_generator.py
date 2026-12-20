@@ -38,7 +38,7 @@ _PROJECT_QUESTION_WORDS = {
     "include", "including", "in", "it", "key", "made", "might", "off", "one", "or", "our",
     "personally", "project", "profile", "relevant", "role", "show", "shown", "specific",
     "step", "steps", "technology", "technologies", "tell", "the", "their", "this", "trade",
-    "tradeoff", "tradeoffs", "tradeoffs", "up", "used", "using", "was", "were", "what",
+    "tradeoff", "tradeoffs", "up", "used", "using", "was", "were", "what",
     "when", "where", "which", "why", "with", "work", "worked", "would", "you", "your",
     "testing", "test", "tested", "result", "results", "purpose", "problem", "goal", "goals",
     "system", "data", "application", "feature", "features", "user", "users", "service", "api",
@@ -102,7 +102,8 @@ def generate_interview_questions(
     questions always cite actual supported project facts or explicitly ask the
     student to supply an example when the profile contains none.
     """
-    if isinstance(question_count, bool) or not isinstance(question_count, int):
+    valid_count = isinstance(question_count, int) and not isinstance(question_count, bool)
+    if not valid_count:
         raise ValueError("question_count must be an integer")
     request = InterviewStartRequest(
         student_profile=student_profile,
@@ -127,7 +128,6 @@ def generate_interview_questions(
         llm_service,
     )
     result, provider_warning = provider_result
-    fallback_provider = result.is_fallback
     job_context = _job_context_tokens(request.job_listing)
     used_texts = {_normalize(text) for text in exclude_question_texts}
     output: list[InterviewQuestion] = []
@@ -269,7 +269,7 @@ def _generate_question_batch(
             fallback=QuestionBatchDraft,
             max_attempts=2,
         )
-    except Exception as exc:
+    except (RuntimeError, OSError, ValueError, TypeError, LookupError) as exc:
         warning = f"Question provider failed ({type(exc).__name__}); deterministic templates were used."
         result = LLMService().generate_structured(
             prompt="",
@@ -654,7 +654,7 @@ def _make_question(
     question_id = str(
         uuid.uuid5(
             _QUESTION_NAMESPACE,
-            "|".join((job_id, interview_type, difficulty, competency, normalized)),
+            f"{job_id}|{interview_type}|{difficulty}|{competency}|{normalized}",
         )
     )
     return InterviewQuestion(

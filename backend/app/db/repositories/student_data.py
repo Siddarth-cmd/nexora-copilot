@@ -36,7 +36,7 @@ class ConsentRepository:
         return list(result.scalars().all())
 
     async def get(
-        self, student_id: uuid.UUID, consent_type: Literal["resume_processing"]
+        self, student_id: uuid.UUID, consent_type: Literal["resume_processing","external_ai","external_groq"]
     ) -> ProfileConsent | None:
         result = await self._session.execute(
             select(ProfileConsent).where(
@@ -46,34 +46,38 @@ class ConsentRepository:
         )
         return result.scalar_one_or_none()
 
-    async def grant(self, student_id: uuid.UUID) -> ProfileConsent:
+    async def grant(self, student_id: uuid.UUID,consent_type="resume_processing") -> ProfileConsent:
         now = func.now()
         stmt = pg_insert(ProfileConsent).values(
             student_id=student_id,
-            consent_type="resume_processing",
+            consent_type=consent_type,
             granted_at=now,
             withdrawn_at=None,
         )
         # Use the existing grant time when consent is still active; a re-grant
         # after withdrawal starts a new current consent period.
-        stmt = stmt.on_conflict_do_update(
-            index_elements=[ProfileConsent.student_id, ProfileConsent.consent_type],
-            set_={
-                "granted_at": case(
-                    (ProfileConsent.withdrawn_at.is_not(None), now),
-                    else_=ProfileConsent.granted_at,
-                ),
-                "withdrawn_at": None,
-            },
-        ).returning(ProfileConsent).execution_options(populate_existing=True)
+        stmt = (
+            stmt.on_conflict_do_update(
+                index_elements=[ProfileConsent.student_id, ProfileConsent.consent_type],
+                set_={
+                    "granted_at": case(
+                        (ProfileConsent.withdrawn_at.is_not(None), now),
+                        else_=ProfileConsent.granted_at,
+                    ),
+                    "withdrawn_at": None,
+                },
+            )
+            .returning(ProfileConsent)
+            .execution_options(populate_existing=True)
+        )
         return (await self._session.execute(stmt)).scalar_one()
 
-    async def withdraw(self, student_id: uuid.UUID) -> ProfileConsent | None:
+    async def withdraw(self, student_id: uuid.UUID,consent_type="resume_processing") -> ProfileConsent | None:
         result = await self._session.execute(
             update(ProfileConsent)
             .where(
                 ProfileConsent.student_id == student_id,
-                ProfileConsent.consent_type == "resume_processing",
+                ProfileConsent.consent_type == consent_type,
                 ProfileConsent.granted_at.is_not(None),
                 ProfileConsent.withdrawn_at.is_(None),
             )
@@ -94,6 +98,7 @@ class ResumeRepository:
         filename: str,
         content_type: str,
         size_bytes: int,
+        fingerprint: str | None = None,
     ) -> Resume:
         result = await self._session.execute(
             insert(Resume)
@@ -103,6 +108,7 @@ class ResumeRepository:
                 filename=filename,
                 content_type=content_type,
                 size_bytes=size_bytes,
+                fingerprint=fingerprint,
             )
             .returning(Resume)
         )
@@ -164,7 +170,9 @@ class ProfileFactRepository:
 
     async def get(self, student_id: uuid.UUID, fact_id: uuid.UUID) -> ProfileFact | None:
         result = await self._session.execute(
-            select(ProfileFact).where(ProfileFact.student_id == student_id, ProfileFact.id == fact_id)
+            select(ProfileFact).where(
+                ProfileFact.student_id == student_id, ProfileFact.id == fact_id
+            )
         )
         return result.scalar_one_or_none()
 
@@ -197,8 +205,17 @@ class ProfileFactRepository:
                 ProfileFact.id == fact_id,
                 ProfileFact.status != "archived",
             )
-            .values(data=data, revision=ProfileFact.revision + 1, updated_at=func.now())
+            .values(
+                data=data,
+                revision=ProfileFact.revision + 1,
+                updated_at=func.now(),
+                status=case(
+                    (ProfileFact.source == "resume", "pending_confirmation"),
+                    else_=ProfileFact.status,
+                ),
+            )
             .returning(ProfileFact)
+            .execution_options(populate_existing=True)
         )
         return result.scalar_one_or_none()
 
@@ -238,6 +255,7 @@ class ProfileFactRepository:
                 updated_at=func.now(),
             )
             .returning(ProfileFact)
+            .execution_options(populate_existing=True)
         )
         return result.scalar_one_or_none()
 
@@ -359,10 +377,14 @@ class TaskRepository:
         trigger: str | None,
         since: datetime,
     ) -> int:
-        statement = select(func.count()).select_from(Task).where(
-            Task.student_id == student_id,
-            Task.kind == kind,
-            Task.created_at >= since,
+        statement = (
+            select(func.count())
+            .select_from(Task)
+            .where(
+                Task.student_id == student_id,
+                Task.kind == kind,
+                Task.created_at >= since,
+            )
         )
         if trigger is not None:
             statement = statement.where(Task.trigger == trigger)
@@ -370,7 +392,9 @@ class TaskRepository:
 
     async def count_live_for_student(self, student_id: uuid.UUID, *, kind: str) -> int:
         result = await self._session.execute(
-            select(func.count()).select_from(Task).where(
+            select(func.count())
+            .select_from(Task)
+            .where(
                 Task.student_id == student_id,
                 Task.kind == kind,
                 Task.status.in_(self.LIVE_STATES),
@@ -380,7 +404,9 @@ class TaskRepository:
 
     async def count_live(self, *, kind: str) -> int:
         result = await self._session.execute(
-            select(func.count()).select_from(Task).where(
+            select(func.count())
+            .select_from(Task)
+            .where(
                 Task.kind == kind,
                 Task.status.in_(self.LIVE_STATES),
             )
@@ -391,7 +417,9 @@ class TaskRepository:
         self, student_id: uuid.UUID, *, kind: str, resource_id: uuid.UUID
     ) -> bool:
         result = await self._session.execute(
-            select(func.count()).select_from(Task).where(
+            select(func.count())
+            .select_from(Task)
+            .where(
                 Task.student_id == student_id,
                 Task.kind == kind,
                 Task.resource_id == resource_id,

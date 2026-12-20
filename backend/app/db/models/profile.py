@@ -3,6 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import ARRAY, CheckConstraint, DateTime, Integer, Numeric, Text, Uuid, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -21,7 +22,11 @@ class Profile(Base):
     email: Mapped[str | None] = mapped_column(Text)
     full_name: Mapped[str | None] = mapped_column(Text)
     batch_year: Mapped[int | None] = mapped_column(Integer)
-    cgpa: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
+    cgpa: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    grading_scale: Mapped[Decimal] = mapped_column(Numeric(5, 2), server_default="10")
+    details: Mapped[dict] = mapped_column(JSONB, server_default="{}")
+    preferences: Mapped[dict] = mapped_column(JSONB, server_default="{}")
+    onboarding_step: Mapped[int] = mapped_column(Integer, server_default="1")
     backlogs: Mapped[int | None] = mapped_column(Integer)
     branch: Mapped[str | None] = mapped_column(Text)
     eligible_locations: Mapped[list[str] | None] = mapped_column(ARRAY(Text))

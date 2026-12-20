@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
+import React, { useState, useCallback, useMemo, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError, getMyProfile, type Profile as BackendProfile } from '../lib/api';
 import { AppContext } from './appContextDef';
@@ -34,25 +34,27 @@ import {
   initialAssistantMessages
 } from '../data/mockData';
 
-const STORAGE_KEY = 'nexora_app_state_v1';
-
-/** Safely parse persisted localStorage state; falls back to defaults on invalid JSON. */
-function readStoredState<T>(suffix: string, fallback: T): T {
+// Legacy fixtures are memory-only. Never import shared browser data into a session.
+function readStoredState<T>(_suffix: string, fallback: T): T {
   try {
-    const saved = localStorage.getItem(`${STORAGE_KEY}_${suffix}`);
-    return saved ? (JSON.parse(saved) as T) : fallback;
+    return structuredClone(fallback);
   } catch {
     return fallback;
   }
 }
 
-export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export function AppProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return <DemoProvider key={user?.id ?? 'guest'}>{children}</DemoProvider>;
+}
+
+const DemoProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const [backendProfile, setBackendProfile] = useState<BackendProfile | null>(null);
   const [backendProfileLoading, setBackendProfileLoading] = useState(false);
   const [backendProfileError, setBackendProfileError] = useState<string | null>(null);
 
-  // Load initial state from localStorage or defaults
+  // Isolated fixture defaults
   const [profile, setProfile] = useState<StudentProfile>(() => readStoredState('profile', initialProfile));
   const [resumeDoc, setResumeDoc] = useState<ResumeDocument>(() => readStoredState('resume_doc', initialResumeDoc));
   const [jobs, setJobs] = useState<Job[]>(() => readStoredState('jobs', initialJobs));
@@ -71,59 +73,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [roadmapTasks, setRoadmapTasks] = useState<RoadmapTask[]>(() => readStoredState('roadmap', initialRoadmapTasks));
   const [followUps, setFollowUps] = useState<FollowUpItem[]>(() => readStoredState('followups', initialFollowUps));
   const [assistantMessages, setAssistantMessages] = useState<AssistantChatMessage[]>(() => readStoredState('assistant', initialAssistantMessages));
-
-  // Sync to local storage
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_profile`, JSON.stringify(profile));
-  }, [profile]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_resume_doc`, JSON.stringify(resumeDoc));
-  }, [resumeDoc]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_jobs`, JSON.stringify(jobs));
-  }, [jobs]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_applications`, JSON.stringify(applications));
-  }, [applications]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_resume_drafts`, JSON.stringify(resumeDrafts));
-  }, [resumeDrafts]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_cover_letters`, JSON.stringify(coverLetters));
-  }, [coverLetters]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_approvals`, JSON.stringify(approvals));
-  }, [approvals]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_calendar`, JSON.stringify(calendarEvents));
-  }, [calendarEvents]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_interviews`, JSON.stringify(interviewSessions));
-  }, [interviewSessions]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_feedback`, JSON.stringify(feedbackReport));
-  }, [feedbackReport]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_roadmap`, JSON.stringify(roadmapTasks));
-  }, [roadmapTasks]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_followups`, JSON.stringify(followUps));
-  }, [followUps]);
-
-  useEffect(() => {
-    localStorage.setItem(`${STORAGE_KEY}_assistant`, JSON.stringify(assistantMessages));
-  }, [assistantMessages]);
 
   // Profile actions
   const updateProfile = (updated: Partial<StudentProfile>) => {
@@ -630,7 +579,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const activeBackendProfileError = user ? backendProfileError : null;
 
   const resetDemoData = () => {
-    localStorage.clear();
     setProfile(initialProfile);
     setResumeDoc(initialResumeDoc);
     setJobs(initialJobs);

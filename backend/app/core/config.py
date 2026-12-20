@@ -1,6 +1,9 @@
+import logging
 from functools import lru_cache
+from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,10 +12,42 @@ class Settings(BaseSettings):
 
     # Repo-root .env (backend runs from backend/). Real environment variables take precedence.
     model_config = SettingsConfigDict(
-        env_file=("../.env", ".env"), extra="ignore", case_sensitive=False
+        env_file=("../.env", ".env"), hide_input_in_errors=True, extra="ignore", case_sensitive=False
     )
 
-    app_env: str = "development"
+    app_env: Literal["development", "test", "production"] = "development"
+    log_level: Literal["INFO", "WARNING", "ERROR"] = "INFO"
+    jooble_india_enabled: bool = False
+    jooble_india_api_key: str | None = Field(default=None, repr=False)
+    jobs_provider: Literal["disabled", "remotive", "mock"] = "disabled"
+
+    @model_validator(mode="after")
+    def validate_environment(self):
+        hosted = self.app_env == "production"
+        if hosted and self.jobs_provider == "mock":
+            raise ValueError("Production cannot use demo listings")
+        origins = self.cors_origin_list
+        if not origins or not self.supabase_jwt_audience.strip():
+            raise ValueError("Configure CORS origins and JWT audience")
+        for raw in [self.supabase_url, *origins]:
+            url = urlsplit(raw)
+            local = url.hostname in {"localhost", "127.0.0.1", "::1"}
+            if (not url.hostname or url.username or url.query or url.fragment
+                    or url.path not in ("", "/") or (hosted and local)
+                    or (url.scheme != "https" and not (local and url.scheme == "http"))):
+                raise ValueError("Use valid HTTPS origins or development loopback URLs")
+        db = urlsplit(self.database_url)
+        if not db.hostname or not db.path.strip("/") or db.scheme not in {"postgresql", "postgresql+asyncpg", "postgres"}:
+            raise ValueError("Configure a PostgreSQL connection")
+        if hosted and ((db.username or "").split(".")[0] != "nexora_app"
+                       or "sslmode=disable" in db.query or self.supabase_jwt_secret):
+            raise ValueError("Production requires restricted runtime credentials and JWKS")
+        if min(self.resume_max_bytes, self.resume_parse_max_concurrency,
+               self.rate_limit_resume_parses_per_hour, self.task_timeout_resume_parse_seconds,
+               self.task_watchdog_interval_seconds, self.task_watchdog_grace_seconds) < 1:
+            raise ValueError("Limits and intervals must be positive")
+        return self
+
     cors_origins: str = "http://localhost:5173"
 
     supabase_url: str = Field(..., min_length=1)
@@ -23,6 +58,14 @@ class Settings(BaseSettings):
     migration_database_url: str | None = Field(default=None, repr=False)
 
     # AI provider (optional; deterministic fallback when unset)
+    ai_enabled: bool = False
+    ai_provider: Literal["gemini","groq","deterministic"] = "gemini"
+    groq_api_key: str | None = Field(default=None, repr=False)
+    groq_model: str = ""
+    ai_timeout_seconds: int = Field(15,ge=2,le=25)
+    ai_max_retries:int=Field(0,ge=0,le=1)
+    ai_daily_limit:int=Field(20,ge=1,le=200)
+    ai_minute_limit:int=Field(4,ge=1,le=20)
     gemini_api_key: str | None = Field(default=None, repr=False)
     gemini_model: str = "gemini-2.5-flash"
 
@@ -56,4 +99,8 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]
+    try:
+        return Settings()  # type: ignore[call-arg]
+    except ValidationError:
+        logging.getLogger("nexora").error('{"event":"configuration_invalid"}')
+        raise RuntimeError("Check environment URLs, credentials and limits") from None

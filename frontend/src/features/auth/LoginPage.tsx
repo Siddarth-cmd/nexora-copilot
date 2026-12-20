@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { GraduationCap, Eye, EyeOff, Lock, Mail, ArrowRight, ArrowLeft } from 'lucide-react';
+import React, { lazy, Suspense, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Eye, EyeOff, Lock, Mail, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Brand } from '../../components/ui/Brand';
+import { TextDecode } from '../../components/ui/text-decode';
 import { Button } from '../../components/common/UIComponents';
 import { useAuth } from '../../auth/AuthContext';
 
+const MeteorGrid = lazy(()=>import('../../components/ui/meteor-grid-background'));
+
 export const LoginPage: React.FC = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
   const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -14,7 +16,6 @@ export const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/app/dashboard';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +33,6 @@ export const LoginPage: React.FC = () => {
         setError(signInError);
         return;
       }
-      navigate(from, { replace: true });
     } catch {
       setError('Could not sign in. Try again.');
     } finally {
@@ -41,22 +41,12 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex">
+    <div className="nx-auth min-h-screen flex">
       {/* Left Column: Form Section */}
       <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 md:p-12 lg:p-16">
         {/* Top Navigation */}
         <div className="flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-sm bg-[#162232] text-white flex items-center justify-center font-bold shadow-xs">
-              <GraduationCap className="w-4 h-4 text-coral-400" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-display font-black text-xl tracking-tight text-slate-900">NEXORA</span>
-              <span className="text-[10px] text-slate-500 font-mono tracking-wider uppercase">
-                Co-pilot
-              </span>
-            </div>
-          </Link>
+          <Brand/>
 
           <Link 
             to="/" 
@@ -127,7 +117,7 @@ export const LoginPage: React.FC = () => {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword?"Hide password":"Show password"} onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -161,18 +151,7 @@ export const LoginPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Right Column: Seamless Blended Illustration (No separate rectangle box) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-white items-center justify-center p-8 sm:p-12 md:p-16 border-l border-slate-200/60 relative overflow-hidden">
-        {/* Soft Ambient Radial Tint matching illustration tones */}
-        <div className="absolute w-[480px] h-[480px] rounded-full bg-sky-50/60 blur-3xl pointer-events-none" />
-
-        {/* User's Exact High-Res Illustration Seamlessly Blended */}
-        <img
-          src="/images/interview-illustration.png"
-          alt="Placement Interview"
-          className="w-full h-auto max-h-[82vh] max-w-xl object-contain mix-blend-multiply select-none relative z-10"
-        />
-      </div>
-    </div>
+      <div className="auth-art hidden lg:flex"><Suspense fallback={<div className="meteor-fallback"/>}><MeteorGrid variant="auth"/></Suspense><div className="auth-art-shade" aria-hidden="true"/><h2>Make your next move<br/><TextDecode text="deliberate."/></h2></div></div>
   );
 };
+

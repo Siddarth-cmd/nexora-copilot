@@ -7,7 +7,6 @@ contact live LLM or job APIs should live in a separately named live-test module.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TypeVar
 
 import pytest
 
@@ -15,8 +14,6 @@ from app.ai.job_intelligence import MockJobProvider, search_jobs
 from app.ai.job_matching import match_jobs
 from app.ai.providers import LLMService
 from app.ai.resume_intelligence import StudentProfile, extract_student_profile
-
-T = TypeVar("T")
 
 
 @pytest.fixture
@@ -78,14 +75,12 @@ def offline_job_provider() -> MockJobProvider:
     )
 
 
-def _run_stage(stage: str, operation: Callable[[], T]) -> T:
+def _run_stage[T](stage: str, operation: Callable[[], T]) -> T:
     try:
         return operation()
     except Exception as exc:
-        pytest.fail(
-            f"Pipeline stage '{stage}' raised {type(exc).__name__}: {exc}",
-            pytrace=True,
-        )
+        exc.add_note(f"Pipeline stage: {stage}")
+        raise
 
 
 def test_offline_resume_to_job_match_pipeline(

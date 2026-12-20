@@ -162,7 +162,7 @@ def _optional_text(value: Any) -> str | None:
 
 
 def _stringify_identifier(value: Any) -> str | None:
-    if value is None or isinstance(value, bool) or isinstance(value, (Mapping, list, tuple)):
+    if value is None or isinstance(value, (bool, Mapping, list, tuple)):
         return None
     identifier = str(value).strip()
     return identifier or None

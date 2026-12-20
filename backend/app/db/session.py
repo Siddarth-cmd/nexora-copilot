@@ -22,7 +22,9 @@ def get_engine() -> AsyncEngine:
     url, connect_args = prepare_async_url(get_settings().database_url)
     return create_async_engine(
         url,
-        connect_args=connect_args,
+        connect_args={**connect_args, "timeout": 5},
+        hide_parameters=True,
+        pool_timeout=5,
         pool_size=5,
         max_overflow=2,
         pool_pre_ping=True,

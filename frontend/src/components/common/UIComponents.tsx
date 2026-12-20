@@ -19,7 +19,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const base = "inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-coral-400/40 disabled:opacity-50 disabled:pointer-events-none select-none text-xs md:text-sm active:scale-[0.98]";
+  const base = "inline-flex items-center justify-center font-medium rounded-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-coral-400/40 disabled:opacity-50 disabled:pointer-events-none select-none text-xs md:text-sm active:scale-[0.98]";
   
   const sizes = {
     sm: "px-3 py-1.5 text-xs gap-1.5",
@@ -61,7 +61,7 @@ export const Panel: React.FC<{
     <div
       onClick={onClick}
       className={cn(
-        "bg-white border border-charcoal-200/70 rounded-2xl shadow-card overflow-hidden transition-all duration-200",
+        "bg-white border border-charcoal-200/70 rounded-lg shadow-subtle overflow-hidden transition-all duration-200",
         onClick && "cursor-pointer hover:border-charcoal-300 hover:shadow-float hover:-translate-y-0.5",
         className
       )}
@@ -92,7 +92,7 @@ export const PanelBody: React.FC<{ children: ReactNode; className?: string }> = 
   children,
   className
 }) => {
-  return <div className={cn("p-5 md:p-6", className)}>{children}</div>;
+  return <div className={cn("p-4 md:p-5", className)}>{children}</div>;
 };
 
 // Stage Badge Component
@@ -130,7 +130,7 @@ export const StageBadge: React.FC<{ stage: ApplicationStage; size?: 'sm' | 'md' 
   return (
     <span
       className={cn(
-        "inline-flex items-center border rounded-full font-medium tracking-tight whitespace-nowrap",
+        "stage93 inline-flex items-center border rounded-full font-medium tracking-tight whitespace-nowrap",
         size === 'sm' ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs",
         getStyle()
       )}
@@ -216,3 +216,4 @@ export const Modal: React.FC<{
     </div>
   );
 };
+

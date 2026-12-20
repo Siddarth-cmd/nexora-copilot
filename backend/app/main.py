@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -47,6 +48,11 @@ async def _task_watchdog(*, interval_seconds: int, grace_seconds: int, recovered
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     settings = get_settings()
+    root = logging.getLogger("nexora")
+    if not root.handlers:
+        root.addHandler(logging.StreamHandler())
+    root.setLevel(settings.log_level)
+    logger.info('{"event":"startup"}')
     recovered = False
     try:
         count = await _recover_tasks(
@@ -69,6 +75,7 @@ async def lifespan(_: FastAPI):
     try:
         yield
     finally:
+        logger.info('{"event":"shutdown"}')
         watchdog.cancel()
         try:
             await watchdog
@@ -89,6 +96,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     register_error_handlers(app)
+    app.add_middleware(RequestLog)
     app.add_middleware(
         ResumeBodyLimitMiddleware,
         max_bytes=settings.resume_max_bytes + 64 * 1024,
@@ -103,6 +111,28 @@ def create_app() -> FastAPI:
     )
     app.include_router(api_router)
     return app
+
+
+class RequestLog:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        request_id = uuid.uuid4().hex
+
+        async def respond(message):
+            if message["type"] == "http.response.start":
+                headers = message.setdefault("headers", [])
+                headers.append((b"x-request-id", request_id.encode()))
+                headers.append((b"cache-control", b"no-store"))
+                status = message["status"]
+                event = "authentication_failure" if status == 401 else "request"
+                logger.info('{"event":"%s","id":"%s","status":%d}', event, request_id, status)
+            await send(message)
+
+        await self.app(scope, receive, respond)
 
 
 class ResumeBodyLimitMiddleware:

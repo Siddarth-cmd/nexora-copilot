@@ -16,11 +16,12 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 
-_VALID_STAGE = "stage IN ('Interested', 'Preparing', 'Applied', 'Assessment', 'Interview', 'Offer', 'Rejected', 'Withdrawn')"
+_VALID_STAGE = "stage IN ('Interested', 'Preparing', 'Applied', 'Assessment', 'Interview', 'Offer', 'Rejected', 'Withdrawn', 'Ready for review', 'Approved', 'Offer accepted', 'Offer declined', 'Closed')"
 
 
 class TrackedApplication(Base):
@@ -41,6 +42,7 @@ class TrackedApplication(Base):
     posting_url: Mapped[str | None] = mapped_column(String(2048))
     stage: Mapped[str] = mapped_column(String(20))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    workspace: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
 
 
 class TrackedApplicationEvent(Base):

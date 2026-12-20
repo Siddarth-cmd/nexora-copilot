@@ -37,7 +37,7 @@ class TokenVerifier:
     def __init__(self, settings: Settings, jwks_client: JWKSClient | None = None):
         self._settings = settings
         self._jwks: JWKSClient = jwks_client or PyJWKClient(
-            settings.jwks_url, cache_keys=True, lifespan=600, timeout=5
+            settings.jwks_url, cache_keys=False, lifespan=600, timeout=5
         )
         self._last_forced_refresh = 0.0
 
@@ -58,7 +58,7 @@ class TokenVerifier:
     def _verify_sync(self, token: str) -> dict[str, Any]:
         header = jwt.get_unverified_header(token)
         alg = header.get("alg")
-        if alg not in ALLOWED_ALGS:  # rejects "none" and anything unexpected
+        if not isinstance(alg, str) or alg not in ALLOWED_ALGS:  # rejects "none" and anything unexpected
             raise jwt.InvalidAlgorithmError("algorithm not allowed")
 
         if alg in SYMMETRIC_ALGS:

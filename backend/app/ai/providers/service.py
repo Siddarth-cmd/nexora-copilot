@@ -146,7 +146,8 @@ class LLMService:
 def create_llm_service(settings: Settings | None = None) -> LLMService:
     """Use Gemini when credentials exist; otherwise use feature fallbacks."""
     settings = settings or get_settings()
-    if not settings.gemini_api_key:
+    # Legacy helpers cannot grant consent for a different provider.
+    if getattr(settings,"ai_provider","gemini") != "gemini" or not settings.gemini_api_key:
         return LLMService()
     try:
         return LLMService(

@@ -34,10 +34,31 @@ from .schemas import (
 )
 
 _STOP_WORDS = {
-    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in",
-    "is", "it", "of", "on", "or", "the", "to", "with", "years", "year",
+    "a",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "by",
+    "for",
+    "from",
+    "in",
+    "is",
+    "it",
+    "of",
+    "on",
+    "or",
+    "the",
+    "to",
+    "with",
+    "years",
+    "year",
 }
 _SKILL_ALIASES = {
+    "k8s": "kubernetes",
+    "ci": "continuous integration",
     "js": "javascript",
     "javascript": "javascript",
     "ts": "typescript",
@@ -93,7 +114,7 @@ class _EmbeddingSession:
             raise _embedding_error(
                 "Embedding provider failed.",
                 diagnostic_exception_type=type(exc).__name__,
-        ) from None
+            ) from None
         if len(raw) != len(pairs):
             raise EmbeddingProviderError("Embedding provider returned the wrong number of scores.")
         output: list[float] = []
@@ -101,9 +122,13 @@ class _EmbeddingSession:
             try:
                 numeric = float(score)
             except (TypeError, ValueError) as exc:
-                raise EmbeddingProviderError("Embedding provider returned a non-numeric score.") from exc
+                raise EmbeddingProviderError(
+                    "Embedding provider returned a non-numeric score."
+                ) from exc
             if not -1 <= numeric <= 1:
-                raise EmbeddingProviderError("Embedding provider scores must be cosine values in [-1, 1].")
+                raise EmbeddingProviderError(
+                    "Embedding provider scores must be cosine values in [-1, 1]."
+                )
             output.append(numeric)
         self.used = True
         return output
@@ -141,24 +166,19 @@ def match_jobs(
         embedding_session = _EmbeddingSession(provider)
         try:
             results = [
-                _score_job(profile, job, matching_config, embedding_session, None)
-                for job in jobs
+                _score_job(profile, job, matching_config, embedding_session, None) for job in jobs
             ]
             method = provider.name if embedding_session.used else "keyword_fallback"
         except EmbeddingProviderError as exc:
-            provider_warning = (
-                "Semantic embeddings were unavailable; all jobs were rescored using the deterministic keyword baseline."
-            )
+            provider_warning = "Semantic embeddings were unavailable; all jobs were rescored using the deterministic keyword baseline."
             _log_embedding_failure(exc)
             results = [
-                _score_job(profile, job, matching_config, None, provider_warning)
-                for job in jobs
+                _score_job(profile, job, matching_config, None, provider_warning) for job in jobs
             ]
             method = "keyword_fallback"
     else:
         results = [
-            _score_job(profile, job, matching_config, None, provider_warning)
-            for job in jobs
+            _score_job(profile, job, matching_config, None, provider_warning) for job in jobs
         ]
         method = "keyword_fallback"
 
@@ -218,10 +238,7 @@ def _validate_profile(value: StudentProfile) -> StudentProfile:
 def _validate_jobs(value: Any) -> list[JobListing]:
     if isinstance(value, (str, bytes)) or not isinstance(value, (list, tuple)):
         raise TypeError("job_listings must be a list or tuple of JobListing objects")
-    return [
-        job if isinstance(job, JobListing) else JobListing.model_validate(job)
-        for job in value
-    ]
+    return [job if isinstance(job, JobListing) else JobListing.model_validate(job) for job in value]
 
 
 def _score_job(
@@ -281,7 +298,9 @@ def _score_job(
     uncertainty: list[str] = []
     if overall is None:
         explanation = "Insufficient directly supported profile evidence to calculate a match score."
-        uncertainty.append("No matching dimension could be scored from the available profile evidence.")
+        uncertainty.append(
+            "No matching dimension could be scored from the available profile evidence."
+        )
     else:
         raw_score = overall
         if eligibility.status == "not_eligible":
@@ -291,7 +310,9 @@ def _score_job(
             )
         elif eligibility.status == "unknown":
             overall = min(overall, config.unknown_eligibility_score_cap)
-            uncertainty.append("Eligibility remains unknown; the score is capped until required facts are confirmed.")
+            uncertainty.append(
+                "Eligibility remains unknown; the score is capped until required facts are confirmed."
+            )
             warnings.append(
                 f"Overall score capped at {config.unknown_eligibility_score_cap:g} because eligibility could not be confirmed."
             )
@@ -300,27 +321,45 @@ def _score_job(
             "unknown dimensions are excluded and remaining weights are renormalized. This score is not a probability of selection."
         )
 
-    if skill_data["has_supported_skills"] is False and (job.required_skills or job.preferred_skills):
-        uncertainty.append("No directly supported student skills were available; listed skills are not evidenced, not confirmed absent.")
+    if skill_data["has_supported_skills"] is False and (
+        job.required_skills or job.preferred_skills
+    ):
+        uncertainty.append(
+            "No directly supported student skills were available; listed skills are not evidenced, not confirmed absent."
+        )
     if eligibility.status == "unknown":
         uncertainty.extend(
             warning for warning in eligibility.warnings if warning not in uncertainty
         )
     if fallback_warning:
         warnings.append(fallback_warning)
-        uncertainty.append("Semantic similarity was not used; relevance dimensions use keyword overlap only.")
+        uncertainty.append(
+            "Semantic similarity was not used; relevance dimensions use keyword overlap only."
+        )
     if score_coverage < 0.5 and overall is not None:
-        uncertainty.append("Less than half of the configured scoring weight had assessable evidence.")
+        uncertainty.append(
+            "Less than half of the configured scoring weight had assessable evidence."
+        )
 
     evidence_references = _unique_references(
         [
             *skill_data["references"],
-            *(reference for dimension in dimensions.values() for reference in dimension.evidence_references),
-            *(reference for criterion in eligibility.criteria for reference in criterion.evidence_references),
+            *(
+                reference
+                for dimension in dimensions.values()
+                for reference in dimension.evidence_references
+            ),
+            *(
+                reference
+                for criterion in eligibility.criteria
+                for reference in criterion.evidence_references
+            ),
         ]
     )
     if _count_unsupported_profile_facts(profile):
-        uncertainty.append("Profile values without explicit traceable source evidence were ignored.")
+        uncertainty.append(
+            "Profile values without explicit traceable source evidence were ignored."
+        )
 
     return JobMatch(
         job_id=job.job_id,
@@ -363,15 +402,24 @@ def _assess_skills(profile: StudentProfile, job: JobListing) -> dict[str, Any]:
     assessments: list[SkillAssessment] = []
     missing_required: list[str] = []
     missing_preferred: list[str] = []
-    for category, requested in (("required", job.required_skills), ("preferred", job.preferred_skills)):
+    for category, requested in (
+        ("required", job.required_skills),
+        ("preferred", job.preferred_skills),
+    ):
         for skill in _dedupe_text(requested):
             canonical = _canonical_skill(skill)
             found = next(
-                (student for student in student_skills if _canonical_skill(student[0]) == canonical),
+                (
+                    student
+                    for student in student_skills
+                    if _canonical_skill(student[0]) == canonical
+                ),
                 None,
             )
             if found:
-                match_type = "exact" if _surface_skill(found[0]) == _surface_skill(skill) else "synonym"
+                match_type = (
+                    "exact" if _surface_skill(found[0]) == _surface_skill(skill) else "synonym"
+                )
                 matches.append(
                     SkillMatch(
                         job_skill=skill,
@@ -428,9 +476,7 @@ def _skill_dimension(
             status="not_applicable",
             explanation=f"The job does not list {category} skills.",
         )
-    assessments = [
-        item for item in skill_data["assessments"] if item.category == category
-    ]
+    assessments = [item for item in skill_data["assessments"] if item.category == category]
     if not skill_data["has_supported_skills"]:
         return DimensionScore(
             score=None,
@@ -480,7 +526,9 @@ def _eligibility_dimension(
         status=status,
         explanation=explanation,
         evidence_references=[
-            reference for criterion in assessment.criteria for reference in criterion.evidence_references
+            reference
+            for criterion in assessment.criteria
+            for reference in criterion.evidence_references
         ],
     )
 
@@ -520,7 +568,9 @@ def _project_candidates(profile: StudentProfile) -> list[_TextCandidate]:
     )
 
 
-def _entity_candidates(entities: list[Any], root: str, fields: tuple[str, ...]) -> list[_TextCandidate]:
+def _entity_candidates(
+    entities: list[Any], root: str, fields: tuple[str, ...]
+) -> list[_TextCandidate]:
     candidates: list[_TextCandidate] = []
     for index, entity in enumerate(entities):
         texts: list[str] = []
@@ -586,13 +636,21 @@ def _relevance_dimension(
             candidate_tokens = _tokens(candidate.text)
             overlap = candidate_tokens & target_tokens
             score = 100 * len(overlap) / len(candidate_tokens) if candidate_tokens else 0.0
-            candidate_scores.append((score, candidate, f"keyword overlap ({len(overlap)}/{len(candidate_tokens)} profile terms)"))
+            candidate_scores.append(
+                (
+                    score,
+                    candidate,
+                    f"keyword overlap ({len(overlap)}/{len(candidate_tokens)} profile terms)",
+                )
+            )
 
     score, best_candidate, method_note = max(candidate_scores, key=lambda item: item[0])
     if embeddings is not None:
         explanation = f"Best-supported {name.removesuffix('_relevance')} text has cosine similarity {score / 100:.2f} to the job context."
     else:
-        explanation = f"Best-supported {name.removesuffix('_relevance')} text was evaluated by {method_note}."
+        explanation = (
+            f"Best-supported {name.removesuffix('_relevance')} text was evaluated by {method_note}."
+        )
     return DimensionScore(
         score=round(score, 1),
         weight=weight,
@@ -653,7 +711,10 @@ def _confidence(
 ) -> str:
     if not evidence or coverage < 0.6 or eligibility.status == "unknown":
         return "low"
-    if all(reference.verification_status == "verified" for reference in evidence) and coverage >= 0.85:
+    if (
+        all(reference.verification_status == "verified" for reference in evidence)
+        and coverage >= 0.85
+    ):
         return "high"
     if all(reference.confidence in {"high", "medium"} for reference in evidence):
         return "medium"

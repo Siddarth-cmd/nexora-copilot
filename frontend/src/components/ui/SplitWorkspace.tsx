@@ -1,0 +1,12 @@
+import {useState,useRef,type ReactNode} from 'react';
+import {PanelRightClose,PanelRightOpen,Maximize2,Minimize2} from 'lucide-react';
+import {useAuth} from '../../auth/AuthContext';
+export function SplitWorkspace({name,children,primary='left',initial=45}:{name:string;children:ReactNode[];primary?:'left'|'right';initial?:number}){
+ const {user}=useAuth();const key='nexora-layout-'+user?.id+'-'+name;
+ const [layout,setLayout]=useState(()=>{try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored&&typeof stored.width==='number'&&stored.width>=25&&stored.width<=70)return {width:stored.width,collapsed:!!stored.collapsed};}catch{/* Use defaults. */}return {width:initial,collapsed:false};});
+ function update(next:typeof layout){setLayout(next);try{localStorage.setItem(key,JSON.stringify(next));}catch{/* Continue without storage. */}}
+ const [focus,setFocus]=useState(false);const columns=useRef<HTMLDivElement>(null);
+ return <div className="split-workspace"><div className="split-tools"><button type="button" onClick={()=>update({...layout,collapsed:!layout.collapsed})} aria-expanded={!layout.collapsed}>{layout.collapsed?<PanelRightOpen size={16}/>:<PanelRightClose size={16}/>} {layout.collapsed?'Show context':'Hide context'}</button><button type="button" aria-pressed={focus} onClick={()=>setFocus(!focus)}>{focus?<Minimize2 size={16}/>:<Maximize2 size={16}/>} {focus?'Exit focus':'Focus mode'}</button></div><div ref={columns} className="workspace-columns precision-split" style={{gridTemplateColumns:layout.collapsed||focus?'minmax(0,1fr)':'minmax(0,'+layout.width+'fr) 10px minmax(0,'+(100-layout.width)+'fr)'}}><div hidden={(focus||layout.collapsed)&&primary==='right'} className="min-w-0">{children[0]}</div>{!layout.collapsed&&!focus&&<div className="split-divider" role="separator" aria-label={name+" pane width"} aria-orientation="vertical" aria-valuemin={25} aria-valuemax={70} aria-valuenow={layout.width} tabIndex={0} onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();update({...layout,width:Math.max(25,Math.min(70,layout.width+(e.key==="ArrowRight"?3:-3)))});}}} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId)||!columns.current)return;const r=columns.current.getBoundingClientRect();update({...layout,width:Math.max(25,Math.min(70,(e.clientX-r.left)/r.width*100))});}}/>}<div hidden={(focus||layout.collapsed)&&primary==='left'} className="min-w-0">{children[1]}</div></div></div>;
+}
+
+

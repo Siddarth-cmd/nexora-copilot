@@ -1,214 +1,151 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Clock,
-  ArrowRight,
-  ArrowLeft,
-  HelpCircle,
-  StopCircle
-} from 'lucide-react';
-import { useApp } from '../../context/appContextDef';
-import { Panel, Button } from '../../components/common/UIComponents';
+import {SplitWorkspace} from '../../components/ui/SplitWorkspace';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Button, Panel, PanelBody, PanelHeader } from '../../components/common/UIComponents';
+import { getInterview, interviewCommand, scheduleInterview, type Answer, type Evaluation, type Session } from '../../lib/interviews';
+import { useResource } from '../workspace/useResource';
+import { Field, inputClass, RequestError, TimezoneSelect } from '../workspace/WorkspaceUI';
+import { messageFor, formText } from '../workspace/forms';
+import { eventInput } from '../workspace/calendarInput';
 
-export const InterviewSessionPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { activeSession, interviewSessions, submitAnswer, completeSession } = useApp();
-
-  const session = activeSession || interviewSessions[0];
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [currentAnswer, setCurrentAnswer] = useState(() => session?.questions[0]?.studentAnswer || '');
-  const [showFramework, setShowFramework] = useState(false);
-  const [secondsElapsed, setSecondsElapsed] = useState(0);
-
-  // Timer counter
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSecondsElapsed(prev => prev + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const currentQuestion = session?.questions[currentIndex];
-
-  if (!session || !currentQuestion) {
-    return (
-      <div className="text-center py-12">
-        <h3 className="font-bold text-charcoal-900 text-sm">Session Not Found</h3>
-        <p className="text-xs text-charcoal-600 mt-1 mb-4">Please launch a new session from Interview Prep.</p>
-        <Button variant="outline" size="sm" onClick={() => navigate('/app/interview-prep')}>
-          Back to Interview Prep
-        </Button>
-      </div>
-    );
-  }
-
-  const formatTimer = (totalSec: number) => {
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const handleNext = () => {
-    submitAnswer(session.id, currentIndex, currentAnswer);
-    if (currentIndex < session.questions.length - 1) {
-      const nextIndex = currentIndex + 1;
-      setCurrentIndex(nextIndex);
-      setCurrentAnswer(session.questions[nextIndex]?.studentAnswer || '');
-      setShowFramework(false);
-    } else {
-      // Complete session
-      completeSession(session.id);
-      navigate('/app/feedback');
-    }
-  };
-
-  const handlePrev = () => {
-    submitAnswer(session.id, currentIndex, currentAnswer);
-    if (currentIndex > 0) {
-      const prevIndex = currentIndex - 1;
-      setCurrentIndex(prevIndex);
-      setCurrentAnswer(session.questions[prevIndex]?.studentAnswer || '');
-      setShowFramework(false);
-    }
-  };
-
-  const handleFinishEarly = () => {
-    submitAnswer(session.id, currentIndex, currentAnswer);
-    completeSession(session.id);
-    navigate('/app/feedback');
-  };
-
-  return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Session Top Bar */}
-      <div className="bg-[#263747] text-white rounded-lg p-4 px-6 flex items-center justify-between shadow-card">
-        <div>
-          <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold block">
-            Practice Simulation • {session.company} ({session.type})
-          </span>
-          <h2 className="text-sm md:text-base font-bold tracking-tight text-white mt-0.5">
-            Question {currentIndex + 1} of {session.questions.length}
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 px-3 py-1 bg-[#1B2834] rounded font-mono text-xs text-slate-300 border border-[#32475B]">
-            <Clock className="w-3.5 h-3.5 text-steel-400" />
-            <span>{formatTimer(secondsElapsed)}</span>
-          </div>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleFinishEarly}
-            className="text-slate-300 hover:text-white hover:bg-[#32475B]"
-            icon={<StopCircle className="w-4 h-4 text-red-400" />}
-          >
-            End & Evaluate
-          </Button>
-        </div>
-      </div>
-
-      {/* Progress Pill Bar */}
-      <div className="flex gap-2">
-        {session.questions.map((q, idx) => (
-          <div
-            key={q.id}
-            className={`h-1.5 flex-1 rounded-full transition-colors ${
-              idx === currentIndex
-                ? 'bg-steel-600'
-                : idx < currentIndex
-                ? 'bg-emerald-600'
-                : 'bg-charcoal-200'
-            }`}
-          />
-        ))}
-      </div>
-
-      {/* Question Card */}
-      <Panel className="p-6 bg-white space-y-5">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-steel-100 text-steel-800 border border-steel-200">
-              {currentQuestion.category}
-            </span>
-            <span className="text-xs text-charcoal-600">
-              {session.difficulty} Level
-            </span>
-          </div>
-
-          <h3 className="text-base md:text-lg font-bold text-charcoal-900 leading-snug">
-            {currentQuestion.question}
-          </h3>
-
-          <div className="p-3 bg-canvas-50 border border-charcoal-200 rounded text-xs text-charcoal-700">
-            <span className="font-semibold text-charcoal-900">Why interviewers ask this:</span>{' '}
-            {currentQuestion.contextWhyAsked}
-          </div>
-        </div>
-
-        {/* Framework & Hint Toggle */}
-        <div>
-          <button
-            onClick={() => setShowFramework(!showFramework)}
-            className="text-xs font-semibold text-steel-600 hover:text-steel-700 flex items-center gap-1.5"
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>{showFramework ? 'Hide Recommended Framework' : 'Show Recommended Answer Framework / Hint'}</span>
-          </button>
-
-          {showFramework && (
-            <div className="mt-2.5 p-3.5 bg-blue-50/70 border border-blue-200 rounded text-xs text-blue-950 space-y-1.5 animate-in fade-in duration-150">
-              <span className="font-bold block">Structuring Strategy:</span>
-              <p className="leading-relaxed">{currentQuestion.sampleFramework}</p>
-              <p className="text-[11px] text-blue-800 font-medium pt-1">
-                Hint: {currentQuestion.hint}
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Answer Editor */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <label className="font-semibold text-charcoal-800">Your Structured Answer</label>
-            <span className="text-charcoal-600">
-              {currentAnswer.trim().split(/\s+/).filter(Boolean).length} words
-            </span>
-          </div>
-
-          <textarea
-            rows={8}
-            value={currentAnswer}
-            onChange={(e) => setCurrentAnswer(e.target.value)}
-            placeholder="Type your structured explanation here (or talk through the problem and capture key bullet points)..."
-            className="w-full bg-white border border-charcoal-200 rounded-md p-3 text-xs text-charcoal-900 leading-relaxed font-sans focus:outline-none focus:border-steel-500 focus:ring-1 focus:ring-steel-500"
-          />
-        </div>
-
-        {/* Navigation Actions */}
-        <div className="flex items-center justify-between pt-3 border-t border-charcoal-100">
-          <Button
-            variant="outline"
-            size="md"
-            disabled={currentIndex === 0}
-            onClick={handlePrev}
-            icon={<ArrowLeft className="w-4 h-4" />}
-          >
-            Previous Question
-          </Button>
-
-          <Button
-            variant="primary"
-            size="md"
-            onClick={handleNext}
-            icon={<ArrowRight className="w-4 h-4" />}
-          >
-            {currentIndex === session.questions.length - 1 ? 'Complete Session & View Feedback' : 'Next Question'}
-          </Button>
-        </div>
-      </Panel>
-    </div>
-  );
+function Feedback({evaluation}:{evaluation:Evaluation}) {
+  return <div className="space-y-2 text-sm">
+    <p className="font-semibold">{evaluation.method} · {evaluation.score===null?'Manual or unscored review':evaluation.score+'% observed concept coverage'}</p>
+    {evaluation.execution&&<p>{evaluation.execution.actual} {evaluation.execution.model??''} {evaluation.execution.reason??''}</p>}
+    {Object.entries(evaluation.dimensions).map(([key,value])=><p key={key}>{key}: {value}</p>)}
+    {evaluation.hits.length>0&&<ul className="list-disc pl-5">{evaluation.hits.map((h,i)=><li key={i}>{h.concept}: “{h.excerpt}”</li>)}</ul>}
+    {evaluation.missing.length>0&&<p>Review: {evaluation.missing.join(', ')}</p>}
+    {evaluation.misconceptions.length>0&&<p className="text-red-800">Known misconception: {evaluation.misconceptions.join(', ')}</p>}
+    {evaluation.manual_review&&<p>Manual review recommended.</p>}
+    <p>Reference outline: {evaluation.reference_outline.join(' · ')}</p>
+    {evaluation.recommendations.map(t=><p key={t}>{t}</p>)}
+    {evaluation.limitations.map(t=><p className="text-xs text-charcoal-600" key={t}>{t}</p>)}
+    {evaluation.provider_observations?.map((o,i)=><p key={i}>Provider-supported observation: {o.concept} · “{o.excerpt}”</p>)}
+  </div>;
+}
+type SpeechInstance = {
+  continuous:boolean; interimResults:boolean; lang:string;
+  onresult:((event:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;
+  onerror:((event?:{error?:string})=>void)|null; onend:(()=>void)|null;
+  start:()=>void; stop:()=>void;
 };
+function VoiceInput({append}:{append:(text:string)=>void}) {
+  const speech=window as typeof window & {SpeechRecognition?:new()=>SpeechInstance;webkitSpeechRecognition?:new()=>SpeechInstance};
+  const Recognition=speech.SpeechRecognition??speech.webkitSpeechRecognition;
+  const active=useRef<SpeechInstance|null>(null);
+  const [recording,setRecording]=useState(false);
+  const [message,setMessage]=useState('');
+  const [speechLanguage,setSpeechLanguage]=useState('en-IN');
+  useEffect(()=>()=>{const current=active.current;active.current=null;if(current){current.onresult=null;current.onerror=null;current.onend=null;try{current.stop();}catch{/* already stopped */}}},[]);
+  if(!Recognition)return <p className="text-xs text-charcoal-600">Voice input is unavailable in this browser. Type your answer above.</p>;
+  function start(){
+    if(!Recognition||recording)return;
+    const instance=new Recognition();
+    instance.continuous=false;instance.interimResults=false;instance.lang=speechLanguage;
+    instance.onresult=e=>{if(active.current!==instance)return;append(Array.from(e.results).map(result=>result[0].transcript).join(' '));setMessage('Transcription added. Review and edit before submitting.');};
+    instance.onerror=e=>{if(active.current!==instance)return;setMessage(e?.error==='not-allowed'?'Microphone permission denied. Continue typing.':'Voice recognition unavailable. Continue typing.');setRecording(false);active.current=null;};
+    instance.onend=()=>{if(active.current!==instance)return;setRecording(false);active.current=null;};
+    try{active.current=instance;instance.start();setRecording(true);setMessage('Listening for speech…');}
+    catch{active.current=null;setMessage('Voice input could not start. Continue typing.');setRecording(false);}
+  }
+  return <div className="space-y-1 text-sm"><p className="text-xs">Optional browser speech recognition may process audio through the browser vendor. Nexora stores editable text only.</p><Field label="Recognition language"><select className={inputClass} value={speechLanguage} disabled={recording} onChange={e=>setSpeechLanguage(e.target.value)}><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="hi-IN">Hindi (India)</option></select></Field><Button type="button" variant="outline" disabled={recording} onClick={start}>Start voice input</Button> <Button type="button" variant="outline" disabled={!recording} onClick={()=>{try{active.current?.stop();setMessage("Recording stopped; waiting for transcription.");}catch{setRecording(false);active.current=null;}}}>Stop voice input</Button><p role="status">{recording?'Microphone recording active':message}</p></div>;
+}
+function AnswerEditor({session,busy,onCommand}:{session:Session;busy:boolean;onCommand:(path:string,body:Record<string,unknown>,method?:string)=>Promise<boolean>}) {
+  const question=session.current_question;
+  const [answer,setAnswer]=useState(session.draft.answer??'');
+  const [code,setCode]=useState(session.draft.code??'');
+  const [language,setLanguage]=useState<Answer['language']>(session.draft.language??'Python');
+  useEffect(()=>()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();},[]);
+  if(!question)return null;
+  const payload={question_id:question.id,answer,code:question.kind==='coding'?code:'',language:question.kind==='coding'?language:null,skip:false};
+  return <Panel><PanelHeader title="Current question"/><PanelBody className="space-y-3">
+      <div className="flex flex-wrap gap-2 text-sm text-charcoal-600"><span>{question.topic}</span><span>· {question.difficulty}</span><span>· {question.generation.actual}</span></div>
+      <p className="text-lg font-semibold">{question.text}</p>
+      <p className="text-xs">{question.selection_reason}</p>
+      {question.evidence.map(e=><p key={e.id} className="text-sm">Confirmed {e.type}: {e.label} · revision {e.revision}</p>)}
+      {question.requirements.map(r=><p key={r.value} className="text-sm">Job requirement: {r.value} · {r.group}</p>)}
+      {question.kind==='coding'&&<><p className="text-sm">Constraints: {question.constraints}</p><p className="font-mono text-sm">Input: {question.example_input}<br/>Output: {question.example_output}</p><Field label="Programming language"><select value={language??'Python'} onChange={e=>setLanguage(e.target.value as Answer['language'])} className={inputClass}><option>Python</option><option>Java</option><option>JavaScript</option></select></Field><Field label="Code editor"><textarea aria-label="Code editor" spellCheck={false} className={inputClass+' font-mono'} rows={12} maxLength={20000} value={code} onChange={e=>setCode(e.target.value)}/></Field><p className="text-xs">Code review is available. Execution-based test results are unavailable.</p></>}
+      <Field label={question.kind==='coding'?'Approach and complexity':'Your answer'}><textarea aria-label="Your answer" value={answer} onChange={e=>setAnswer(e.target.value)} rows={7} maxLength={12000} className={inputClass}/></Field>
+      <VoiceInput append={text=>setAnswer(current=>(current+' '+text).trim().slice(0,12000))}/>
+      {'speechSynthesis' in window&&<Button type="button" variant="outline" onClick={()=>{window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(question.text));}}>Read question aloud</Button>}
+      {'speechSynthesis' in window&&<Button type="button" variant="outline" onClick={()=>window.speechSynthesis.cancel()}>Stop question playback</Button>}
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={busy} onClick={()=>void onCommand('draft',payload,'PUT')}>Save response</Button>
+        <Button disabled={busy} onClick={()=>void onCommand('answer',payload)}>Submit answer</Button>
+        <Button disabled={busy} variant="outline" onClick={()=>void onCommand('answer',{...payload,skip:true})}>Skip question</Button>
+        <Button disabled={busy} variant="outline" onClick={()=>void (async()=>{if(await onCommand('draft',payload,'PUT'))await onCommand('transition',{action:'pause'});})()}>Save and pause</Button>
+      </div>
+    </PanelBody></Panel>;
+}
+function SessionRecord({initial}:{initial:Session}) {
+  const [session,setSession]=useState(initial);
+  const [elapsed,setElapsed]=useState(initial.elapsed_seconds);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [scheduleStatus,setScheduleStatus]=useState('');
+  const currentRef=useRef(initial);
+  useEffect(()=>{
+    const start=Date.now();const timer=setInterval(()=>setElapsed(session.elapsed_seconds+(session.status==='in_progress'?Math.floor((Date.now()-start)/1000):0)),1000);
+    return ()=>clearInterval(timer);
+  },[session.elapsed_seconds,session.status]);
+  async function command(path:string,body:Record<string,unknown>,method='POST') {
+    setBusy(true);setError('');
+    try{const next=await interviewCommand(currentRef.current,path,body,method);currentRef.current=next;setSession(next);setElapsed(next.elapsed_seconds);}
+    catch(f){setError(messageFor(f));throw f;}
+    finally{setBusy(false);}
+  }
+  const run=async(path:string,body:Record<string,unknown>,method='POST')=>{try{await command(path,body,method);}catch{/* error displayed */}};
+  async function schedule(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();setBusy(true);setError('');const f=new FormData(e.currentTarget);
+    try{const event=eventInput(f);await scheduleInterview(currentRef.current,event.start,formText(f,'timezone'));setScheduleStatus('Practice added to Career Calendar.');}
+    catch(failure){setError(messageFor(failure));}finally{setBusy(false);}
+  }
+  return <div className="space-y-4">
+    <div className="flex gap-3"><Link to="/app/interview-prep" className="text-sm underline">Back to interview centre</Link><Link to={"/app/copilot?scope=interview&interview="+session.id} className="text-sm underline">Ask Copilot</Link></div>
+    <div className="flex flex-wrap justify-between gap-2"><div><h2 className="text-xl font-extrabold">{session.config.role||'Interview practice'}</h2><p>{session.config.mode} · {session.status.replace('_',' ')} · {session.config.feedback}</p></div><div><p>{session.turns.length}/{session.config.questions} questions answered</p><progress aria-label="Questions answered" className="w-full accent-indigo-600" max={session.config.questions} value={session.turns.length}/><p className="text-sm">Elapsed {Math.floor(elapsed/60)}m {elapsed%60}s · {session.remaining_questions} remaining</p></div></div>
+    {error&&<RequestError message={error}/>}
+    <SplitWorkspace name="interview" primary="right" initial={32}><div><Panel><PanelHeader title="Preparation summary"/><PanelBody className="space-y-2">
+      <p>{session.context.preparation_summary}</p><p className="text-sm">{session.context.job_title&&session.context.job_title+' · '+session.context.company}{session.context.degree&&' · '+session.context.degree}{session.context.academic_branch&&' · '+session.context.academic_branch}</p>
+      <p className="text-sm">{session.context.topics.join(' · ')}</p><p className="text-xs">{session.context.evidence_count} scoped evidence-linked questions available.</p>
+      {session.config.requested_questions!==session.config.questions&&<p className="text-xs">Available distinct questions limited the session to {session.config.questions}.</p>}
+    </PanelBody></Panel>
+</div><div className="space-y-4">
+    {session.status==='draft'&&<div className="next93"><small>SESSION PLAN</small><h3>{session.config.questions} questions</h3><p>{session.config.feedback==='practice'?'Review feedback after each answer.':'Review your feedback when the session ends.'}</p></div>}
+      {session.status==='draft'&&<Button disabled={busy} onClick={()=>void run('transition',{action:'start'})}>Start interview</Button>}
+      {session.status==='paused'&&<Button disabled={busy} onClick={()=>void run('transition',{action:'resume'})}>Resume interview</Button>}
+      {['draft','paused','in_progress'].includes(session.status)&&<div className="flex flex-wrap gap-2">
+        {session.status!=='draft'&&<Button disabled={busy} variant="outline" onClick={()=>void run('transition',{action:'complete'})}>Complete interview</Button>}
+        <Button disabled={busy} variant="danger" onClick={()=>{if(window.confirm('Abandon this interview? Submitted answers will remain in history.'))void run('transition',{action:'abandon',confirmed:true});}}>Abandon interview</Button>
+      </div>}
+    {session.status==='in_progress'&&session.current_question&&<AnswerEditor key={session.current_question.id} session={session} busy={busy} onCommand={async(path,body,method)=>{try{await command(path,body,method);return true;}catch{return false;}}}/>}
+    {session.status==='paused'&&<p role="status">Interview paused. Saved response is retained.</p>}
+    {session.report&&<Panel><PanelHeader title="Interview feedback report"/><PanelBody className="space-y-2">
+      <p className="font-bold">Overall technical concept coverage: {session.report.average===null?'No scored technical answers':session.report.average+'%'}</p><p>{session.report.scored_answers} scored answers · {session.report.answers} recorded responses</p>
+      {Object.entries(session.report.topics).map(([topic,item])=><p key={topic}>{topic} · {item.attempts} attempts · {item.average??'Manual review'} · Review {item.missing?.join(', ')||'no listed gaps'}</p>)}
+      <p>Strong areas: {session.report.strengths.join(', ')||'Insufficient evidence'}</p><p>Improvement areas: {session.report.weaknesses.join(', ')||'No listed gaps'}</p>
+      <p>Difficulty progression: {Object.entries(session.report.difficulty).map(([k,v])=>k+' '+v).join(' · ')}</p>
+      {session.report.limitations.map(t=><p className="text-xs" key={t}>{t}</p>)}
+      {session.recommendations.map(r=><div key={r.topic} className="flex flex-wrap gap-2 items-center border-t py-2"><label><input type="checkbox" checked={r.done} disabled={busy} onChange={e=>void run('recommendations',{topic:r.topic,done:e.target.checked},'PUT')}/> {r.topic}: {r.concepts.join(', ')}</label><Link className="underline" to={'/app/interview-prep?mode=weakness&topic='+encodeURIComponent(r.topic)}>Practice topic</Link></div>)}
+    </PanelBody></Panel>}
+    </div></SplitWorkspace>
+    <Panel><PanelHeader title="Answer history"/><PanelBody className="space-y-3">
+      {session.turns.length===0&&<p>No submitted answers yet.</p>}
+      {session.turns.map(t=><details key={t.id} open={session.status==='completed'||session.config.feedback==='practice'} className="border rounded-lg p-3"><summary className="font-semibold">Question {t.ordinal} · {t.question.topic} · {t.question.difficulty}</summary><p className="my-2">{t.question.text}</p><p className="whitespace-pre-wrap break-words text-sm">{t.response.skip?'Skipped':t.response.answer||'No text response'}</p>{t.response.code&&<pre className="whitespace-pre-wrap break-all text-xs p-2 border">{t.response.code}</pre>}{t.evaluation?<Feedback evaluation={t.evaluation}/>:<p className="text-sm">Detailed feedback is deferred until the end.</p>}{session.status==="completed"&&<Link className="text-sm underline" to={"/app/interview-prep?mode="+session.config.mode+"&retrySession="+session.id+"&retryQuestion="+encodeURIComponent(t.question.id)+(session.context.job_id?"&job="+session.context.job_id:"")}>Retry this question</Link>}</details>)}
+    </PanelBody></Panel>
+    {['draft','paused','in_progress'].includes(session.status)&&<Panel><PanelHeader title="Schedule Nexora practice"/><PanelBody><form onSubmit={schedule} className="grid sm:grid-cols-2 gap-3">
+      <Field label="Practice date"><input name="date" type="date" required className={inputClass}/></Field><Field label="Practice time"><input name="time" type="time" required className={inputClass}/></Field>
+      <Field label="Timezone"><TimezoneSelect/></Field>
+      <Button type="submit" disabled={busy}>Schedule practice</Button>{scheduleStatus&&<p role="status">{scheduleStatus}</p>}
+    </form></PanelBody></Panel>}
+  </div>;
+}
+export function InterviewSessionPage() {
+  const {sessionId=''}=useParams();
+  const load=useCallback((signal:AbortSignal)=>getInterview(sessionId,signal),[sessionId]);
+  const resource=useResource(load);
+  return resource.data?<SessionRecord key={resource.data.id} initial={resource.data}/>:resource.error?<RequestError message={messageFor(resource.error)} retry={resource.reload}/>:<p role="status">Loading interview…</p>;
+}
+
+
+
+

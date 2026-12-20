@@ -15,9 +15,11 @@ export function assertPublicKey(key: string): void {
       if (payload?.role === "service_role") {
         throw new Error("The service_role key must never be used in the frontend.");
       }
+      if (payload?.role === "anon") return;
     } catch (err) {
       if (err instanceof Error && err.message.includes("service_role")) throw err;
     }
   }
+  if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) throw new Error("Invalid public key");
 }
 

@@ -33,7 +33,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-canvas-100 p-5">
+    <main className="nx-auth grid min-h-screen place-items-center p-5">
       <Panel className="w-full max-w-md">
         <PanelHeader title="Set a new password" />
         <PanelBody>
@@ -58,3 +58,4 @@ export function ResetPasswordPage() {
     </main>
   );
 }
+
