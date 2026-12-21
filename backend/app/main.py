@@ -105,6 +105,7 @@ def create_app() -> FastAPI:
         max_bytes=settings.resume_max_bytes + 64 * 1024,
         max_concurrent=settings.resume_parse_max_concurrency,
     )
+    app.add_middleware(Admission, hosted=settings.app_env in {"staging", "production"})
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -115,6 +116,34 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestLog, hosted=settings.app_env in {"staging", "production"})
     app.include_router(api_router)
     return app
+
+
+class Admission:
+    """Bound active work before buffering bodies. Uvicorn caps open connections."""
+
+    def __init__(self, app, hosted=False, slots=21, wait=8):
+        self.app = app
+        self.hosted = hosted
+        self.slots = asyncio.Semaphore(slots)
+        self.wait = wait
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["path"] in {"/api/v1/health", "/api/v1/ready"}:
+            return await self.app(scope, receive, send)
+        if self.hosted and scope["method"] == "POST" and scope["path"] == "/api/v1/resumes":
+            return await error_response(503, "PARSER_UNAVAILABLE", "Resume processing unavailable.")(
+                scope, receive, send
+            )
+        try:
+            await asyncio.wait_for(self.slots.acquire(), self.wait)
+        except TimeoutError:
+            response = error_response(503, "BUSY", "Server busy. Try again shortly.")
+            response.headers["Retry-After"] = "2"
+            return await response(scope, receive, send)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            self.slots.release()
 
 
 class RequestLog:

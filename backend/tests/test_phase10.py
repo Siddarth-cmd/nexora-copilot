@@ -117,3 +117,24 @@ def test_hosted_api_rejects_migrator(monkeypatch):
     monkeypatch.setattr(main, "get_settings", lambda: hosted(migration_database_url="fixture"))
     with pytest.raises(RuntimeError, match="Migration credentials"):
         main.create_app()
+
+
+async def test_admission_timeout_release_and_health():
+    from fastapi import FastAPI
+
+    from app.main import Admission
+
+    inner = FastAPI()
+
+    @inner.get("/api/v1/health")
+    async def live():
+        return True
+
+    app = Admission(inner, slots=1, wait=.01)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as c:
+        async with app.slots:
+            assert (await c.get("/api/v1/health")).status_code == 200
+            busy = await c.get("/work")
+            assert busy.status_code == 503 and busy.headers["retry-after"] == "2"
+        assert (await c.get("/work")).status_code == 404
+        assert not app.slots.locked()

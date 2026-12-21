@@ -106,7 +106,10 @@ async def main(levels):
                         headers=auth[i],
                         json=data,
                     )
-                    status[str(r.status_code)] += 1
+                    category = str(r.status_code)
+                    if category == "503" and "x-request-id" not in r.headers:
+                        category = "503_before_app"
+                    status[category] += 1
                     return r.json() if r.is_success else {}
                 except (httpx.HTTPError, ValueError):
                     status["transport"] += 1
@@ -168,6 +171,7 @@ async def main(levels):
             def distribution(values):
                 return {
                     "median": statistics.median(values),
+                    "p99": sorted(values)[math.ceil(.99 * len(values))-1],
                     "p95": sorted(values)[math.ceil(0.95 * len(values)) - 1],
                 }
 
@@ -179,6 +183,7 @@ async def main(levels):
                         "rps": round(count / seconds, 2),
                         "status": status,
                         "error_rate": errors / count,
+                        "aggregate_ms": distribution([v for group in samples.values() for v in group]),
                         "ms": {k: distribution(v) for k, v in samples.items()},
                         "db_connections": int(
                             sql(

@@ -669,5 +669,134 @@
   "python_audit": {
     "entries": 76,
     "findings": 0
+  },
+  "closure_load": {
+    "before": {
+      "users": 100,
+      "seconds": 6.15,
+      "rps": 167.4,
+      "status": {
+        "200": 710,
+        "202": 148,
+        "201": 82,
+        "503_before_app": 90
+      },
+      "error_rate": 0.08737864077669903,
+      "aggregate_ms": {
+        "median": 476.595,
+        "p99": 1529.49,
+        "p95": 976.84
+      },
+      "db_connections": 6,
+      "api": [
+        98.45,
+        124.5
+      ],
+      "db": [
+        30.73,
+        52.88
+      ],
+      "uvicorn_rejections": 90
+    },
+    "after10": {
+      "users": 10,
+      "seconds": 0.87,
+      "rps": 126.55,
+      "status": {
+        "200": 80,
+        "202": 20,
+        "201": 10
+      },
+      "error_rate": 0.0,
+      "aggregate_ms": {
+        "median": 42.675,
+        "p99": 105.17,
+        "p95": 94.33
+      },
+      "db_connections": 6,
+      "api": [
+        51.37,
+        119.4
+      ],
+      "db": [
+        18.13,
+        46.47
+      ]
+    },
+    "after25": {
+      "users": 25,
+      "seconds": 1.97,
+      "rps": 139.74,
+      "status": {
+        "200": 200,
+        "202": 50,
+        "201": 25
+      },
+      "error_rate": 0.0,
+      "aggregate_ms": {
+        "median": 80.49,
+        "p99": 709.99,
+        "p95": 395.38
+      },
+      "db_connections": 6,
+      "api": [
+        90.3,
+        120.9
+      ],
+      "db": [
+        21.75,
+        51.96
+      ]
+    },
+    "after50": {
+      "users": 50,
+      "seconds": 3.56,
+      "rps": 154.49,
+      "status": {
+        "200": 400,
+        "202": 100,
+        "201": 50
+      },
+      "error_rate": 0.0,
+      "aggregate_ms": {
+        "median": 289.325,
+        "p99": 528.2,
+        "p95": 423.79
+      },
+      "db_connections": 6,
+      "api": [
+        89.87,
+        134.7
+      ],
+      "db": [
+        29.07,
+        49.99
+      ]
+    },
+    "after100": {
+      "users": 100,
+      "seconds": 7.73,
+      "rps": 142.22,
+      "status": {
+        "200": 800,
+        "202": 200,
+        "201": 100
+      },
+      "error_rate": 0.0,
+      "aggregate_ms": {
+        "median": 529.475,
+        "p99": 2491.59,
+        "p95": 1557.48
+      },
+      "db_connections": 6,
+      "api": [
+        98.11,
+        123.6
+      ],
+      "db": [
+        27.28,
+        55.3
+      ]
+    }
   }
 }
