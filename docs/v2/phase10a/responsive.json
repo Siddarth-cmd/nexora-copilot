@@ -1,0 +1,138 @@
+{
+  "log": [
+    {
+      "path": "/",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "/jobs",
+      "widths": [],
+      "cls": 0.00518203125,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "/login",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "/signup",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "/forgot-password",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "/reset-password",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "dashboard",
+      "widths": [],
+      "cls": 0.044506595865885415,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "applications",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "applications/new",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "approvals",
+      "widths": [],
+      "cls": 0.007352023654513889,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "calendar",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "interview-prep",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "roadmap",
+      "widths": [],
+      "cls": 0.17150811089409723,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "profile",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "resume",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "ai",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "studio",
+      "widths": [],
+      "cls": 0.00030397090911865235,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "jobs",
+      "widths": [],
+      "cls": 0.0051056640625,
+      "heap": 14300000,
+      "axe": []
+    },
+    {
+      "path": "copilot",
+      "widths": [],
+      "cls": 0,
+      "heap": 14300000,
+      "axe": []
+    }
+  ],
+  "errors": []
+}

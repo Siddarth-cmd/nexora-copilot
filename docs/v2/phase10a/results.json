@@ -1,0 +1,150 @@
+{
+  "1": [
+    "Actual landing has Meteor canvas",
+    "PASS"
+  ],
+  "2": [
+    "Registration action works",
+    "PASS"
+  ],
+  "3": [
+    "Landing fits mobile",
+    "PASS"
+  ],
+  "4": [
+    "Authentication artwork is Meteor Grid",
+    "PASS"
+  ],
+  "5": [
+    "Public job discovery has branded navigation",
+    "PASS"
+  ],
+  "6": [
+    "New account sees next steps",
+    "PASS"
+  ],
+  "7": [
+    "Account menu closes on Escape and returns focus",
+    "PASS"
+  ],
+  "8": [
+    "Account menu closes outside",
+    "PASS"
+  ],
+  "9": [
+    "Account menu closes on route navigation",
+    "PASS"
+  ],
+  "10": [
+    "Composer immediately available",
+    "PASS"
+  ],
+  "11": [
+    "Starter fills composer",
+    "PASS"
+  ],
+  "12": [
+    "Successful FoldSend creates actual conversation and clears draft",
+    "PASS"
+  ],
+  "13": [
+    "Failed send retains input",
+    "PASS"
+  ],
+  "14": [
+    "Retry succeeds after server recovers",
+    "PASS"
+  ],
+  "15": [
+    "Keyboard splitter changes size",
+    "PASS"
+  ],
+  "16": [
+    "Focus context collapse preserves composer",
+    "PASS"
+  ],
+  "17": [
+    "Search available directly",
+    "PASS"
+  ],
+  "18": [
+    "Advanced filters available",
+    "PASS"
+  ],
+  "19": [
+    "Document creation available",
+    "PASS"
+  ],
+  "20": [
+    "New account dashboard mobile fits",
+    "PASS"
+  ],
+  "21": [
+    "New account copilot mobile fits",
+    "PASS"
+  ],
+  "22": [
+    "Mobile send clears bottom navigation",
+    "PASS"
+  ],
+  "23": [
+    "New account jobs mobile fits",
+    "PASS"
+  ],
+  "24": [
+    "New account studio mobile fits",
+    "PASS"
+  ],
+  "25": [
+    "Application time filter works",
+    "PASS"
+  ],
+  "26": [
+    "Pipeline stage filters actual records",
+    "PASS"
+  ],
+  "27": [
+    "Populated dashboard shows actual record",
+    "PASS"
+  ],
+  "28": [
+    "Job details routed",
+    "PASS"
+  ],
+  "29": [
+    "Creation panel closes after generation",
+    "PASS"
+  ],
+  "30": [
+    "Real document generated and rendered",
+    "PASS"
+  ],
+  "31": [
+    "Account menu closes after appearance selection",
+    "PASS"
+  ],
+  "32": [
+    "Dark theme applies",
+    "PASS"
+  ],
+  "33": [
+    "dashboard fits 390px",
+    "PASS"
+  ],
+  "34": [
+    "copilot fits 390px",
+    "PASS"
+  ],
+  "35": [
+    "jobs fits 390px",
+    "PASS"
+  ],
+  "36": [
+    "studio fits 390px",
+    "PASS"
+  ],
+  "37": [
+    "No uncaught browser errors",
+    "PASS"
+  ]
+}

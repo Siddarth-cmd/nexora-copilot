@@ -1,0 +1,235 @@
+{
+  "audit": [
+    [
+      "Save locked during request",
+      true
+    ],
+    [
+      "Failed settings preserve draft and allow retry",
+      true
+    ],
+    [
+      "Local preference persists",
+      true
+    ],
+    [
+      "Local processing disclosed",
+      true
+    ],
+    [
+      "Injected unavailable provider blocks verification",
+      true
+    ],
+    [
+      "No consent uses disclosed local answer",
+      true
+    ],
+    [
+      "Forced colors dialog focus",
+      true
+    ],
+    [
+      "Named dialog in browser accessibility tree",
+      true
+    ],
+    [
+      "Forced colors focus restored",
+      true
+    ]
+  ],
+  "matrix": [
+    {
+      "path": "dashboard",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "applications",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "approvals",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "calendar",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "interview-prep",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "roadmap",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "resume",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "profile",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "ai",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 1,
+      "axe": []
+    },
+    {
+      "path": "studio",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "jobs",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 1,
+      "axe": []
+    },
+    {
+      "path": "copilot",
+      "theme": "light",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 1,
+      "axe": []
+    },
+    {
+      "path": "dashboard",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "applications",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "approvals",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "calendar",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "interview-prep",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "roadmap",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "resume",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "profile",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "ai",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 1,
+      "axe": []
+    },
+    {
+      "path": "studio",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 0,
+      "axe": []
+    },
+    {
+      "path": "jobs",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 1,
+      "axe": []
+    },
+    {
+      "path": "copilot",
+      "theme": "dark",
+      "mains": 1,
+      "unnamed": [],
+      "disabled": 1,
+      "axe": []
+    }
+  ],
+  "errors": []
+}

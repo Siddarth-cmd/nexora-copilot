@@ -1,0 +1,407 @@
+{
+  "matrix": [
+    {
+      "path": "dashboard",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "applications",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "approvals",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "calendar",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "interview-prep",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "roadmap",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "resume",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "profile",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "ai",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "studio",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "jobs",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "copilot",
+      "theme": "light",
+      "actual": "light",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "dashboard",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "applications",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "approvals",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "calendar",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "interview-prep",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "roadmap",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "resume",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "profile",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "ai",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "studio",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 0,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "jobs",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    },
+    {
+      "path": "copilot",
+      "theme": "dark",
+      "actual": "dark",
+      "loading": true,
+      "alert": true,
+      "disabled": 1,
+      "error": true,
+      "recoveryResponses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errorRemains": 0,
+      "recovered": true
+    }
+  ],
+  "errors": []
+}

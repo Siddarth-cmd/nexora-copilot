@@ -1,0 +1,11 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nexora | Phase 10A</title>
+<style>body{font:16px system-ui;background:#12151b;color:#fafafa;margin:3vw}select,a{font:inherit;color:#c6daff;background:#202634;padding:9px;margin:5px}main{display:flex;gap:1rem}section{flex:1;min-width:0}img{display:block;width:100%;max-width:var(--w,1280px)}main a{padding:0;margin:0} @media(max-width:760px){main{display:block}}</style>
+<h1>Nexora / Phase 10A</h1><p>Independent synthetic sessions. Record views follow job, application, document and interview setup. Public pages may keep a fixed palette. Select an image for its original size.</p>
+<label>View <select id=v><option>fresh-jobs</option><option>public-jobs</option><option>record-jobs</option><option>fresh-profile</option><option>public-forgot-password</option><option>fresh-copilot</option><option>fresh-ai</option><option>onboarding-review</option></select></label>
+<label>Appearance <select id=m><option>light<option>dark</select></label>
+<label>Width <select id=w><option>1280<option>390</select></label>
+<a href="jobs.webm">Watch filter recovery</a>
+<main><section><h2>Before</h2><a><img alt="Before"></a></section><section><h2>After</h2><a><img alt="After"></a></section></main>
+<script>const [view,mode,width]=document.querySelectorAll('select');view.value='fresh-jobs'
+function update(){document.documentElement.style.setProperty('--w',width.value+'px');document.querySelectorAll('img').forEach((img,i)=>{img.parentNode.href=img.src=(i?'after/':'before/')+[view.value,mode.value,width.value].join('-')+'.jpg';img.alt=(i?'After ':'Before ')+view.value})}
+document.onchange=update;update()</script></html>

@@ -1,0 +1,145 @@
+{
+  "load": {
+    "users": 100,
+    "seconds": 5.54,
+    "rps": 198.64,
+    "status": {
+      "200": 800,
+      "202": 200,
+      "201": 100
+    },
+    "error_rate": 0.0,
+    "aggregate_ms": {
+      "median": 370.145,
+      "p99": 913.02,
+      "p95": 840.1
+    },
+    "ms": {
+      "jwt_preferences": {
+        "median": 215.69,
+        "p99": 489.46,
+        "p95": 395.38
+      },
+      "dashboard": {
+        "median": 351.175,
+        "p99": 575.65,
+        "p95": 430.18
+      },
+      "profile": {
+        "median": 323.995,
+        "p99": 590.42,
+        "p95": 480.82
+      },
+      "discovery": {
+        "median": 362.74,
+        "p99": 499.14,
+        "p95": 442.02
+      },
+      "tracker": {
+        "median": 339.69000000000005,
+        "p99": 449.49,
+        "p95": 399.28
+      },
+      "calendar": {
+        "median": 313.15,
+        "p99": 682.51,
+        "p95": 503.21
+      },
+      "resume_queue": {
+        "median": 632.2750000000001,
+        "p99": 945.97,
+        "p95": 874.14
+      },
+      "conversation": {
+        "median": 797.37,
+        "p99": 1001.41,
+        "p95": 913.51
+      },
+      "local_guidance_queue": {
+        "median": 772.1600000000001,
+        "p99": 894.32,
+        "p95": 861.08
+      },
+      "task_status": {
+        "median": 471.525,
+        "p99": 871.94,
+        "p95": 807.4
+      },
+      "resume_read": {
+        "median": 356.58500000000004,
+        "p99": 433.94,
+        "p95": 422.89
+      }
+    },
+    "db_connections": 6
+  },
+  "answers": [
+    {
+      "local": {
+        "model": null,
+        "usage": null,
+        "actual": "Deterministic",
+        "reason": null,
+        "outcome": "local",
+        "retries": 0,
+        "fallback": false,
+        "provider": null,
+        "requested": "Deterministic",
+        "timestamp": "2026-12-21T15:02:42.845135+00:00",
+        "validation": "not attempted",
+        "duration_ms": null
+      },
+      "guidance": []
+    },
+    {
+      "reason": null,
+      "actual": "Groq-assisted",
+      "model": "openai/gpt-oss-20b",
+      "outcome": "success",
+      "follow": false,
+      "jobReference": true,
+      "intent": "gaps",
+      "guidance": [
+        "Compare SQL proficiency against job requirements by writing queries that perform JOINs and aggregations on a sample dataset."
+      ]
+    },
+    {
+      "reason": null,
+      "actual": "Groq-assisted",
+      "model": "openai/gpt-oss-20b",
+      "outcome": "success",
+      "follow": true,
+      "jobReference": true,
+      "intent": "gaps",
+      "guidance": [
+        "Allocate 30 minutes to research SQL basics, 30 minutes to practice writing simple SELECT and JOIN queries, and the remaining 60 minutes to review a sample dataset and note key concepts."
+      ]
+    }
+  ],
+  "launcher": [
+    "Cycle 1",
+    "Frontend HTTP 200 matches dist",
+    "audit exit 0",
+    "Browser exit 0",
+    "Port closed",
+    "Cycle 2",
+    "Frontend HTTP 200 matches dist",
+    "Browser exit 0",
+    "Port closed",
+    "Cycle 3",
+    "Frontend HTTP 200 matches dist",
+    "reflow exit 0",
+    "Browser exit 0",
+    "Port closed"
+  ],
+  "job_check": "Clear filters restores record, disabled search and single manual entry passed",
+  "backend": "663 passed, 2 warnings in 153.24s (0:02:33)",
+  "frontend": [
+    "\u2139 pass 50",
+    "\u2139 fail 0"
+  ],
+  "checks": [
+    "lint 0",
+    "test 0"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "audit": [
+    {
+      "name": "Keyboard focus visible",
+      "pass": true
+    },
+    {
+      "name": "Account focus returned",
+      "pass": true
+    },
+    {
+      "name": "Dialog keyboard containment",
+      "pass": true
+    },
+    {
+      "name": "Invalid event blocked",
+      "pass": true
+    },
+    {
+      "name": "Dialog return",
+      "pass": true
+    },
+    {
+      "name": "Mode focuses interview selector",
+      "pass": true
+    },
+    {
+      "name": "Empty send disabled",
+      "pass": true
+    },
+    {
+      "name": "Bounded composer",
+      "pass": true
+    },
+    {
+      "name": "Keyboard disclosure",
+      "pass": true
+    },
+    {
+      "name": "roadmap enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "ai enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "interview-prep enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "calendar enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "applications enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "profile enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "resume enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "copilot enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "studio enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "jobs enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "approvals enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "dashboard enlarged text reflow",
+      "pass": true
+    },
+    {
+      "name": "No runtime errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

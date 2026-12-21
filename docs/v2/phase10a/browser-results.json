@@ -1,0 +1,886 @@
+{
+  "1": [
+    "Journey 0 onboarding completed",
+    "PASS"
+  ],
+  "2": [
+    "Academic background persisted",
+    "PASS"
+  ],
+  "3": [
+    "Target roles persisted",
+    "PASS"
+  ],
+  "4": [
+    "Settings persisted",
+    "PASS"
+  ],
+  "5": [
+    "Provider selection effective",
+    "PASS"
+  ],
+  "6": [
+    "Synthetic resume uploaded and parsed",
+    "PASS"
+  ],
+  "7": [
+    "Extracted facts confirmed",
+    "PASS"
+  ],
+  "8": [
+    "Career fact correction advances revision",
+    "PASS"
+  ],
+  "9": [
+    "Corrected fact is confirmed",
+    "PASS"
+  ],
+  "10": [
+    "Confirmed independent project and internship",
+    "PASS"
+  ],
+  "11": [
+    "Reviewed opportunity created",
+    "PASS"
+  ],
+  "12": [
+    "Requirement ledger records reviewed skill",
+    "PASS"
+  ],
+  "13": [
+    "Eligibility and compatibility calculated",
+    "PASS"
+  ],
+  "14": [
+    "Match cites confirmed evidence",
+    "PASS"
+  ],
+  "15": [
+    "Career goals saved",
+    "PASS"
+  ],
+  "16": [
+    "Career gap calculation available",
+    "PASS"
+  ],
+  "17": [
+    "Tailored resume generated",
+    "PASS"
+  ],
+  "18": [
+    "Cover letter generated",
+    "PASS"
+  ],
+  "19": [
+    "Scoped regeneration returns same evidence target",
+    "PASS"
+  ],
+  "20": [
+    "Regenerated wording persisted in new version",
+    "PASS"
+  ],
+  "21": [
+    "Both exact document versions approved",
+    "PASS"
+  ],
+  "22": [
+    "Approved PDF and DOCX downloads completed",
+    "PASS"
+  ],
+  "23": [
+    "Application tracking linked to opportunity",
+    "PASS"
+  ],
+  "24": [
+    "Exact approved attachments satisfy readiness",
+    "PASS"
+  ],
+  "25": [
+    "Application package approved",
+    "PASS"
+  ],
+  "26": [
+    "Manual external submission recorded",
+    "PASS"
+  ],
+  "27": [
+    "Employer interview scheduled",
+    "PASS"
+  ],
+  "28": [
+    "Targeted mock question generated",
+    "PASS"
+  ],
+  "29": [
+    "Interview completed with persisted report",
+    "PASS"
+  ],
+  "30": [
+    "Coding review preserves actual submission",
+    "PASS"
+  ],
+  "31": [
+    "Roadmap preview has planned tasks",
+    "PASS"
+  ],
+  "32": [
+    "Roadmap confirmed",
+    "PASS"
+  ],
+  "33": [
+    "Roadmap progress saved",
+    "PASS"
+  ],
+  "34": [
+    "Study scheduling creates associated calendar event",
+    "PASS"
+  ],
+  "35": [
+    "Contextual job response grounded",
+    "PASS"
+  ],
+  "36": [
+    "Natural follow-up retains prior career topic",
+    "PASS"
+  ],
+  "37": [
+    "Action proposal waits for confirmation",
+    "PASS"
+  ],
+  "38": [
+    "Explicit action confirmed",
+    "PASS"
+  ],
+  "39": [
+    "Duplicate action confirmation returns same completion",
+    "PASS"
+  ],
+  "40": [
+    "Dashboard readiness reflects completed work",
+    "PASS"
+  ],
+  "41": [
+    "Logout/login preserves career and application records",
+    "PASS"
+  ],
+  "42": [
+    "Logout/login preserves settings and roadmap",
+    "PASS"
+  ],
+  "43": [
+    "Logout/login preserves conversation and interview history",
+    "PASS"
+  ],
+  "44": [
+    "Journey 1 onboarding completed",
+    "PASS"
+  ],
+  "45": [
+    "Academic background persisted",
+    "PASS"
+  ],
+  "46": [
+    "Target roles persisted",
+    "PASS"
+  ],
+  "47": [
+    "Settings persisted",
+    "PASS"
+  ],
+  "48": [
+    "Provider selection effective",
+    "PASS"
+  ],
+  "49": [
+    "Synthetic resume uploaded and parsed",
+    "PASS"
+  ],
+  "50": [
+    "Extracted facts confirmed",
+    "PASS"
+  ],
+  "51": [
+    "Career fact correction advances revision",
+    "PASS"
+  ],
+  "52": [
+    "Corrected fact is confirmed",
+    "PASS"
+  ],
+  "53": [
+    "Confirmed independent project and internship",
+    "PASS"
+  ],
+  "54": [
+    "Reviewed opportunity created",
+    "PASS"
+  ],
+  "55": [
+    "Requirement ledger records reviewed skill",
+    "PASS"
+  ],
+  "56": [
+    "Eligibility and compatibility calculated",
+    "PASS"
+  ],
+  "57": [
+    "Match cites confirmed evidence",
+    "PASS"
+  ],
+  "58": [
+    "Career goals saved",
+    "PASS"
+  ],
+  "59": [
+    "Career gap calculation available",
+    "PASS"
+  ],
+  "60": [
+    "Tailored resume generated",
+    "PASS"
+  ],
+  "61": [
+    "Cover letter generated",
+    "PASS"
+  ],
+  "62": [
+    "Scoped regeneration returns same evidence target",
+    "PASS"
+  ],
+  "63": [
+    "Regenerated wording persisted in new version",
+    "PASS"
+  ],
+  "64": [
+    "Both exact document versions approved",
+    "PASS"
+  ],
+  "65": [
+    "Approved PDF and DOCX downloads completed",
+    "PASS"
+  ],
+  "66": [
+    "Application tracking linked to opportunity",
+    "PASS"
+  ],
+  "67": [
+    "Exact approved attachments satisfy readiness",
+    "PASS"
+  ],
+  "68": [
+    "Application package approved",
+    "PASS"
+  ],
+  "69": [
+    "Manual external submission recorded",
+    "PASS"
+  ],
+  "70": [
+    "Employer interview scheduled",
+    "PASS"
+  ],
+  "71": [
+    "Targeted mock question generated",
+    "PASS"
+  ],
+  "72": [
+    "Interview completed with persisted report",
+    "PASS"
+  ],
+  "73": [
+    "Coding review preserves actual submission",
+    "PASS"
+  ],
+  "74": [
+    "Roadmap preview has planned tasks",
+    "PASS"
+  ],
+  "75": [
+    "Roadmap confirmed",
+    "PASS"
+  ],
+  "76": [
+    "Roadmap progress saved",
+    "PASS"
+  ],
+  "77": [
+    "Study scheduling creates associated calendar event",
+    "PASS"
+  ],
+  "78": [
+    "Contextual job response grounded",
+    "PASS"
+  ],
+  "79": [
+    "Natural follow-up retains prior career topic",
+    "PASS"
+  ],
+  "80": [
+    "Action proposal waits for confirmation",
+    "PASS"
+  ],
+  "81": [
+    "Explicit action confirmed",
+    "PASS"
+  ],
+  "82": [
+    "Duplicate action confirmation returns same completion",
+    "PASS"
+  ],
+  "83": [
+    "Dashboard readiness reflects completed work",
+    "PASS"
+  ],
+  "84": [
+    "Logout/login preserves career and application records",
+    "PASS"
+  ],
+  "85": [
+    "Logout/login preserves settings and roadmap",
+    "PASS"
+  ],
+  "86": [
+    "Logout/login preserves conversation and interview history",
+    "PASS"
+  ],
+  "87": [
+    "Account isolation across job, roadmap, chat",
+    "PASS"
+  ],
+  "88": [
+    "Journey 2 onboarding completed",
+    "PASS"
+  ],
+  "89": [
+    "Academic background persisted",
+    "PASS"
+  ],
+  "90": [
+    "Target roles persisted",
+    "PASS"
+  ],
+  "91": [
+    "Settings persisted",
+    "PASS"
+  ],
+  "92": [
+    "Provider selection effective",
+    "PASS"
+  ],
+  "93": [
+    "Synthetic resume uploaded and parsed",
+    "PASS"
+  ],
+  "94": [
+    "Extracted facts confirmed",
+    "PASS"
+  ],
+  "95": [
+    "Career fact correction advances revision",
+    "PASS"
+  ],
+  "96": [
+    "Corrected fact is confirmed",
+    "PASS"
+  ],
+  "97": [
+    "Confirmed independent project and internship",
+    "PASS"
+  ],
+  "98": [
+    "Reviewed opportunity created",
+    "PASS"
+  ],
+  "99": [
+    "Requirement ledger records reviewed skill",
+    "PASS"
+  ],
+  "100": [
+    "Eligibility and compatibility calculated",
+    "PASS"
+  ],
+  "101": [
+    "Match cites confirmed evidence",
+    "PASS"
+  ],
+  "102": [
+    "Career goals saved",
+    "PASS"
+  ],
+  "103": [
+    "Career gap calculation available",
+    "PASS"
+  ],
+  "104": [
+    "Tailored resume generated",
+    "PASS"
+  ],
+  "105": [
+    "Cover letter generated",
+    "PASS"
+  ],
+  "106": [
+    "Scoped regeneration returns same evidence target",
+    "PASS"
+  ],
+  "107": [
+    "Regenerated wording persisted in new version",
+    "PASS"
+  ],
+  "108": [
+    "Both exact document versions approved",
+    "PASS"
+  ],
+  "109": [
+    "Approved PDF and DOCX downloads completed",
+    "PASS"
+  ],
+  "110": [
+    "Application tracking linked to opportunity",
+    "PASS"
+  ],
+  "111": [
+    "Exact approved attachments satisfy readiness",
+    "PASS"
+  ],
+  "112": [
+    "Application package approved",
+    "PASS"
+  ],
+  "113": [
+    "Manual external submission recorded",
+    "PASS"
+  ],
+  "114": [
+    "Employer interview scheduled",
+    "PASS"
+  ],
+  "115": [
+    "Targeted mock question generated",
+    "PASS"
+  ],
+  "116": [
+    "Interview completed with persisted report",
+    "PASS"
+  ],
+  "117": [
+    "Coding review preserves actual submission",
+    "PASS"
+  ],
+  "118": [
+    "Roadmap preview has planned tasks",
+    "PASS"
+  ],
+  "119": [
+    "Roadmap confirmed",
+    "PASS"
+  ],
+  "120": [
+    "Roadmap progress saved",
+    "PASS"
+  ],
+  "121": [
+    "Study scheduling creates associated calendar event",
+    "PASS"
+  ],
+  "122": [
+    "Contextual job response grounded",
+    "PASS"
+  ],
+  "123": [
+    "Natural follow-up retains prior career topic",
+    "PASS"
+  ],
+  "124": [
+    "Action proposal waits for confirmation",
+    "PASS"
+  ],
+  "125": [
+    "Explicit action confirmed",
+    "PASS"
+  ],
+  "126": [
+    "Duplicate action confirmation returns same completion",
+    "PASS"
+  ],
+  "127": [
+    "Dashboard readiness reflects completed work",
+    "PASS"
+  ],
+  "128": [
+    "Logout/login preserves career and application records",
+    "PASS"
+  ],
+  "129": [
+    "Logout/login preserves settings and roadmap",
+    "PASS"
+  ],
+  "130": [
+    "Logout/login preserves conversation and interview history",
+    "PASS"
+  ],
+  "131": [
+    "Account isolation across job, roadmap, chat",
+    "PASS"
+  ],
+  "132": [
+    "Journey 3 onboarding completed",
+    "PASS"
+  ],
+  "133": [
+    "Academic background persisted",
+    "PASS"
+  ],
+  "134": [
+    "Target roles persisted",
+    "PASS"
+  ],
+  "135": [
+    "Settings persisted",
+    "PASS"
+  ],
+  "136": [
+    "Provider selection effective",
+    "PASS"
+  ],
+  "137": [
+    "Synthetic resume uploaded and parsed",
+    "PASS"
+  ],
+  "138": [
+    "Extracted facts confirmed",
+    "PASS"
+  ],
+  "139": [
+    "Career fact correction advances revision",
+    "PASS"
+  ],
+  "140": [
+    "Corrected fact is confirmed",
+    "PASS"
+  ],
+  "141": [
+    "Confirmed independent project and internship",
+    "PASS"
+  ],
+  "142": [
+    "Reviewed opportunity created",
+    "PASS"
+  ],
+  "143": [
+    "Requirement ledger records reviewed skill",
+    "PASS"
+  ],
+  "144": [
+    "Eligibility and compatibility calculated",
+    "PASS"
+  ],
+  "145": [
+    "Match cites confirmed evidence",
+    "PASS"
+  ],
+  "146": [
+    "Career goals saved",
+    "PASS"
+  ],
+  "147": [
+    "Career gap calculation available",
+    "PASS"
+  ],
+  "148": [
+    "Tailored resume generated",
+    "PASS"
+  ],
+  "149": [
+    "Cover letter generated",
+    "PASS"
+  ],
+  "150": [
+    "Scoped regeneration returns same evidence target",
+    "PASS"
+  ],
+  "151": [
+    "Regenerated wording persisted in new version",
+    "PASS"
+  ],
+  "152": [
+    "Both exact document versions approved",
+    "PASS"
+  ],
+  "153": [
+    "Approved PDF and DOCX downloads completed",
+    "PASS"
+  ],
+  "154": [
+    "Application tracking linked to opportunity",
+    "PASS"
+  ],
+  "155": [
+    "Exact approved attachments satisfy readiness",
+    "PASS"
+  ],
+  "156": [
+    "Application package approved",
+    "PASS"
+  ],
+  "157": [
+    "Manual external submission recorded",
+    "PASS"
+  ],
+  "158": [
+    "Employer interview scheduled",
+    "PASS"
+  ],
+  "159": [
+    "Targeted mock question generated",
+    "PASS"
+  ],
+  "160": [
+    "Interview completed with persisted report",
+    "PASS"
+  ],
+  "161": [
+    "Coding review preserves actual submission",
+    "PASS"
+  ],
+  "162": [
+    "Roadmap preview has planned tasks",
+    "PASS"
+  ],
+  "163": [
+    "Roadmap confirmed",
+    "PASS"
+  ],
+  "164": [
+    "Roadmap progress saved",
+    "PASS"
+  ],
+  "165": [
+    "Study scheduling creates associated calendar event",
+    "PASS"
+  ],
+  "166": [
+    "Contextual job response grounded",
+    "PASS"
+  ],
+  "167": [
+    "Natural follow-up retains prior career topic",
+    "PASS"
+  ],
+  "168": [
+    "Action proposal waits for confirmation",
+    "PASS"
+  ],
+  "169": [
+    "Explicit action confirmed",
+    "PASS"
+  ],
+  "170": [
+    "Duplicate action confirmation returns same completion",
+    "PASS"
+  ],
+  "171": [
+    "Dashboard readiness reflects completed work",
+    "PASS"
+  ],
+  "172": [
+    "Logout/login preserves career and application records",
+    "PASS"
+  ],
+  "173": [
+    "Logout/login preserves settings and roadmap",
+    "PASS"
+  ],
+  "174": [
+    "Logout/login preserves conversation and interview history",
+    "PASS"
+  ],
+  "175": [
+    "Account isolation across job, roadmap, chat",
+    "PASS"
+  ],
+  "176": [
+    "Journey 4 onboarding completed",
+    "PASS"
+  ],
+  "177": [
+    "Academic background persisted",
+    "PASS"
+  ],
+  "178": [
+    "Target roles persisted",
+    "PASS"
+  ],
+  "179": [
+    "Settings persisted",
+    "PASS"
+  ],
+  "180": [
+    "Provider selection effective",
+    "PASS"
+  ],
+  "181": [
+    "Synthetic resume uploaded and parsed",
+    "PASS"
+  ],
+  "182": [
+    "Extracted facts confirmed",
+    "PASS"
+  ],
+  "183": [
+    "Career fact correction advances revision",
+    "PASS"
+  ],
+  "184": [
+    "Corrected fact is confirmed",
+    "PASS"
+  ],
+  "185": [
+    "Confirmed independent project and internship",
+    "PASS"
+  ],
+  "186": [
+    "Reviewed opportunity created",
+    "PASS"
+  ],
+  "187": [
+    "Requirement ledger records reviewed skill",
+    "PASS"
+  ],
+  "188": [
+    "Eligibility and compatibility calculated",
+    "PASS"
+  ],
+  "189": [
+    "Match cites confirmed evidence",
+    "PASS"
+  ],
+  "190": [
+    "Career goals saved",
+    "PASS"
+  ],
+  "191": [
+    "Career gap calculation available",
+    "PASS"
+  ],
+  "192": [
+    "Tailored resume generated",
+    "PASS"
+  ],
+  "193": [
+    "Cover letter generated",
+    "PASS"
+  ],
+  "194": [
+    "Scoped regeneration returns same evidence target",
+    "PASS"
+  ],
+  "195": [
+    "Regenerated wording persisted in new version",
+    "PASS"
+  ],
+  "196": [
+    "Both exact document versions approved",
+    "PASS"
+  ],
+  "197": [
+    "Approved PDF and DOCX downloads completed",
+    "PASS"
+  ],
+  "198": [
+    "Application tracking linked to opportunity",
+    "PASS"
+  ],
+  "199": [
+    "Exact approved attachments satisfy readiness",
+    "PASS"
+  ],
+  "200": [
+    "Application package approved",
+    "PASS"
+  ],
+  "201": [
+    "Manual external submission recorded",
+    "PASS"
+  ],
+  "202": [
+    "Employer interview scheduled",
+    "PASS"
+  ],
+  "203": [
+    "Targeted mock question generated",
+    "PASS"
+  ],
+  "204": [
+    "Interview completed with persisted report",
+    "PASS"
+  ],
+  "205": [
+    "Coding review preserves actual submission",
+    "PASS"
+  ],
+  "206": [
+    "Roadmap preview has planned tasks",
+    "PASS"
+  ],
+  "207": [
+    "Roadmap confirmed",
+    "PASS"
+  ],
+  "208": [
+    "Roadmap progress saved",
+    "PASS"
+  ],
+  "209": [
+    "Study scheduling creates associated calendar event",
+    "PASS"
+  ],
+  "210": [
+    "Contextual job response grounded",
+    "PASS"
+  ],
+  "211": [
+    "Natural follow-up retains prior career topic",
+    "PASS"
+  ],
+  "212": [
+    "Action proposal waits for confirmation",
+    "PASS"
+  ],
+  "213": [
+    "Explicit action confirmed",
+    "PASS"
+  ],
+  "214": [
+    "Duplicate action confirmation returns same completion",
+    "PASS"
+  ],
+  "215": [
+    "Dashboard readiness reflects completed work",
+    "PASS"
+  ],
+  "216": [
+    "Logout/login preserves career and application records",
+    "PASS"
+  ],
+  "217": [
+    "Logout/login preserves settings and roadmap",
+    "PASS"
+  ],
+  "218": [
+    "Logout/login preserves conversation and interview history",
+    "PASS"
+  ],
+  "219": [
+    "Account isolation across job, roadmap, chat",
+    "PASS"
+  ],
+  "220": [
+    "Mobile roadmap fits viewport",
+    "PASS"
+  ],
+  "221": [
+    "Service restart persists integrated records",
+    "PASS"
+  ]
+}
