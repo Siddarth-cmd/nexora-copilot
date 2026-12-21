@@ -20,7 +20,9 @@ x-api: &api
     AI_ENABLED: "false"
 services:
   db:
-    image: postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+    build: ops/postgres
+    image: nexora-qa10-db
+    user: "70:70"
     environment:
       POSTGRES_PASSWORD: synthetic-isolated
     command: [postgres, -c, listen_addresses=127.0.0.1]
@@ -28,7 +30,7 @@ services:
     cpus: 2
     pids_limit: 160
     volumes:
-      - qa-data:/var/lib/postgresql/data
+      - qa-restricted-data:/var/lib/postgresql/data
       - ./ops/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: [CMD, pg_isready, -U, postgres]
@@ -66,4 +68,4 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
 volumes:
-  qa-data:
+  qa-restricted-data:

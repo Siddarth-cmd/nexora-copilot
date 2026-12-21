@@ -1,9 +1,9 @@
-FROM python@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85
+FROM python@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv/nexora
 COPY runtime.lock .
-RUN pip install --no-cache-dir --only-binary=:all: -r runtime.lock && pip check
+RUN pip install --no-cache-dir --only-binary=:all: -r runtime.lock && pip check && python -m pip uninstall -y pip
 COPY app app
 COPY alembic alembic
 COPY alembic.ini .

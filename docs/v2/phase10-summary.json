@@ -810,5 +810,482 @@
       "tasks"
     ]
   },
-  "closure_unit": "8 passed, 1 warning in 0.67s"
+  "closure_unit": "8 passed, 1 warning in 0.67s",
+  "closure": {
+    "base": "e20778e",
+    "api_uid": 10001,
+    "web_uid": 101,
+    "db_uid": 70,
+    "trivy": "0.77.0",
+    "advisories_utc": "2026-12-21T07:15:08Z",
+    "image_results": {
+      "api": {
+        "image": "sha256:b59fb14a394f49a3b52b6795fe4a5f6da824c3c59582d281338789e0a90a9f39",
+        "counts": {
+          "HIGH": 18,
+          "CRITICAL": 2
+        },
+        "fixable": 1
+      },
+      "web": {
+        "image": "sha256:e80bb7c625c2e80752bf3c3343a684dab9546d68e2063617b61d1f4c86bafe8b",
+        "counts": {
+          "CRITICAL": 5,
+          "HIGH": 34
+        },
+        "fixable": 39
+      },
+      "db": {
+        "image": "sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8",
+        "counts": {
+          "HIGH": 120,
+          "CRITICAL": 4
+        },
+        "fixable": 31
+      },
+      "new-api": {
+        "image": "sha256:c473f647f51e81264e483fbdcfd4e7fee26ab20e0c1ebc93f8060c935f00e78f",
+        "counts": {
+          "HIGH": 51
+        },
+        "fixable": 0
+      },
+      "new-web": {
+        "image": "sha256:4e2726810ed9ea0e856669242fe318811a6b992dbd48af58235abf8bf342a9f5",
+        "counts": {},
+        "fixable": 0
+      },
+      "last-db": {
+        "image": "sha256:4e6953d84b757c5376a5369dde3c4b32cd1fe5149c5b724f9670e484e3d2b771",
+        "counts": {},
+        "fixable": 0
+      }
+    },
+    "open_high_by_package": {
+      "bsdutils": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "dpkg": [
+        "CVE-2026-91094"
+      ],
+      "libacl1": [
+        "CVE-2026-54369"
+      ],
+      "libblkid1": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "liblastlog2-2": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "libmount1": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "libncursesw6": [
+        "CVE-2025-69720"
+      ],
+      "libsmartcols1": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "libsqlite3-0": [
+        "CVE-2026-119373",
+        "CVE-2026-119374",
+        "CVE-2026-119379",
+        "CVE-2026-119586",
+        "CVE-2026-154739",
+        "CVE-2026-154740"
+      ],
+      "libsystemd0": [
+        "CVE-2026-16742"
+      ],
+      "libtinfo6": [
+        "CVE-2025-69720"
+      ],
+      "libudev1": [
+        "CVE-2026-16742"
+      ],
+      "libuuid1": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "login": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "mount": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ],
+      "ncurses-base": [
+        "CVE-2025-69720"
+      ],
+      "ncurses-bin": [
+        "CVE-2025-69720"
+      ],
+      "perl-base": [
+        "CVE-2026-9538"
+      ],
+      "util-linux": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410"
+      ]
+    },
+    "secret_findings": 0,
+    "npm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "runtime.lock": {
+      "count": 64,
+      "findings": 0
+    },
+    "versions.txt": {
+      "count": 76,
+      "findings": 0
+    },
+    "final_load": [
+      {
+        "users": 10,
+        "seconds": 0.99,
+        "rps": 110.56,
+        "status": {
+          "200": 80,
+          "202": 20,
+          "201": 10
+        },
+        "error_rate": 0.0,
+        "aggregate_ms": {
+          "median": 55.485,
+          "p99": 135.7,
+          "p95": 110.18
+        },
+        "ms": {
+          "jwt_preferences": {
+            "median": 88.615,
+            "p99": 105.77,
+            "p95": 105.77
+          },
+          "dashboard": {
+            "median": 56.35,
+            "p99": 158.9,
+            "p95": 158.9
+          },
+          "profile": {
+            "median": 35.55,
+            "p99": 127.15,
+            "p95": 127.15
+          },
+          "discovery": {
+            "median": 60.755,
+            "p99": 135.7,
+            "p95": 135.7
+          },
+          "tracker": {
+            "median": 51.195,
+            "p99": 68.06,
+            "p95": 68.06
+          },
+          "calendar": {
+            "median": 43.36,
+            "p99": 91.45,
+            "p95": 91.45
+          },
+          "resume_queue": {
+            "median": 72.53999999999999,
+            "p99": 90.42,
+            "p95": 90.42
+          },
+          "conversation": {
+            "median": 79.63,
+            "p99": 100.81,
+            "p95": 100.81
+          },
+          "local_guidance_queue": {
+            "median": 71.47,
+            "p99": 96.65,
+            "p95": 96.65
+          },
+          "task_status": {
+            "median": 26.23,
+            "p99": 35.27,
+            "p95": 35.27
+          },
+          "resume_read": {
+            "median": 22.58,
+            "p99": 38.34,
+            "p95": 38.34
+          }
+        },
+        "db_connections": 6
+      },
+      {
+        "users": 25,
+        "seconds": 2.69,
+        "rps": 102.34,
+        "status": {
+          "200": 200,
+          "202": 50,
+          "201": 25
+        },
+        "error_rate": 0.0,
+        "aggregate_ms": {
+          "median": 99.57,
+          "p99": 949.78,
+          "p95": 616.93
+        },
+        "ms": {
+          "jwt_preferences": {
+            "median": 279.41,
+            "p99": 1124.12,
+            "p95": 949.78
+          },
+          "dashboard": {
+            "median": 209.09,
+            "p99": 1094.26,
+            "p95": 609.19
+          },
+          "profile": {
+            "median": 121.15,
+            "p99": 842.87,
+            "p95": 672.62
+          },
+          "discovery": {
+            "median": 142.32,
+            "p99": 613.45,
+            "p95": 569.69
+          },
+          "tracker": {
+            "median": 166.93,
+            "p99": 708.58,
+            "p95": 626.54
+          },
+          "calendar": {
+            "median": 141.62,
+            "p99": 859.38,
+            "p95": 859.15
+          },
+          "resume_queue": {
+            "median": 101.45,
+            "p99": 542.73,
+            "p95": 448.29
+          },
+          "conversation": {
+            "median": 102.61,
+            "p99": 491.97,
+            "p95": 369.64
+          },
+          "local_guidance_queue": {
+            "median": 65.59,
+            "p99": 363.62,
+            "p95": 313.18
+          },
+          "task_status": {
+            "median": 44.9,
+            "p99": 217.38,
+            "p95": 166.72
+          },
+          "resume_read": {
+            "median": 42.98,
+            "p99": 188.08,
+            "p95": 170.58
+          }
+        },
+        "db_connections": 6
+      },
+      {
+        "users": 50,
+        "seconds": 4.49,
+        "rps": 122.45,
+        "status": {
+          "200": 400,
+          "202": 100,
+          "201": 50
+        },
+        "error_rate": 0.0,
+        "aggregate_ms": {
+          "median": 203.45,
+          "p99": 1206.91,
+          "p95": 821.62
+        },
+        "ms": {
+          "jwt_preferences": {
+            "median": 309.845,
+            "p99": 1739.23,
+            "p95": 846.08
+          },
+          "dashboard": {
+            "median": 296.685,
+            "p99": 1206.91,
+            "p95": 927.28
+          },
+          "profile": {
+            "median": 290.33000000000004,
+            "p99": 992.01,
+            "p95": 939.73
+          },
+          "discovery": {
+            "median": 250.98000000000002,
+            "p99": 915.46,
+            "p95": 800.76
+          },
+          "tracker": {
+            "median": 178.57,
+            "p99": 2006.23,
+            "p95": 1272.82
+          },
+          "calendar": {
+            "median": 229.19,
+            "p99": 1391.81,
+            "p95": 844.3
+          },
+          "resume_queue": {
+            "median": 188.29500000000002,
+            "p99": 1069.26,
+            "p95": 821.62
+          },
+          "conversation": {
+            "median": 130.305,
+            "p99": 1078.39,
+            "p95": 524.86
+          },
+          "local_guidance_queue": {
+            "median": 148.745,
+            "p99": 817.13,
+            "p95": 625.81
+          },
+          "task_status": {
+            "median": 154.35000000000002,
+            "p99": 759.84,
+            "p95": 597.0
+          },
+          "resume_read": {
+            "median": 127.25999999999999,
+            "p99": 632.97,
+            "p95": 506.75
+          }
+        },
+        "db_connections": 6
+      },
+      {
+        "users": 100,
+        "seconds": 10.78,
+        "rps": 102.03,
+        "status": {
+          "200": 800,
+          "202": 200,
+          "201": 100
+        },
+        "error_rate": 0.0,
+        "aggregate_ms": {
+          "median": 756.19,
+          "p99": 3308.1,
+          "p95": 2136.61
+        },
+        "ms": {
+          "jwt_preferences": {
+            "median": 1143.875,
+            "p99": 4412.76,
+            "p95": 3163.06
+          },
+          "dashboard": {
+            "median": 791.51,
+            "p99": 3546.82,
+            "p95": 3167.95
+          },
+          "profile": {
+            "median": 788.505,
+            "p99": 3308.1,
+            "p95": 2636.32
+          },
+          "discovery": {
+            "median": 763.19,
+            "p99": 2467.11,
+            "p95": 1651.44
+          },
+          "tracker": {
+            "median": 755.9649999999999,
+            "p99": 2098.18,
+            "p95": 1261.19
+          },
+          "calendar": {
+            "median": 728.28,
+            "p99": 1926.03,
+            "p95": 824.58
+          },
+          "resume_queue": {
+            "median": 774.825,
+            "p99": 1930.25,
+            "p95": 885.24
+          },
+          "conversation": {
+            "median": 786.49,
+            "p99": 1337.75,
+            "p95": 899.87
+          },
+          "local_guidance_queue": {
+            "median": 792.115,
+            "p99": 1046.41,
+            "p95": 917.17
+          },
+          "task_status": {
+            "median": 666.795,
+            "p99": 933.9,
+            "p95": 828.96
+          },
+          "resume_read": {
+            "median": 488.23,
+            "p99": 855.12,
+            "p95": 824.1
+          }
+        },
+        "db_connections": 6
+      }
+    ],
+    "backup": {
+      "snapshot": "0017|100|32",
+      "dump_s": 0.7694326999990153,
+      "restore_s": 2.0334477000033075,
+      "restart_s": 3.575746900001832,
+      "restored_read_write": true
+    },
+    "parser": [
+      "docx extraction passed",
+      "pdf extraction passed",
+      "png extraction passed",
+      "No leftover temporary files"
+    ],
+    "backend": "663 passed, 2 warnings in 425.04s (0:07:05)",
+    "crash": [
+      "{\"interrupted\": \"TASK_INTERRUPTED\", \"partial_versions\": 0, \"duplicate_versions\": 0, \"peer_denied\": true}",
+      "Synthetic account cascade passed"
+    ],
+    "frontend_pass": 50,
+    "actionlint_exit": 0
+  }
 }

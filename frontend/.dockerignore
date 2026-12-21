@@ -6,4 +6,5 @@
 !tsconfig*.json
 !*.config.*
 !nginx.conf
+!runtime.conf
 **/.env*

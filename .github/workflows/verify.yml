@@ -95,6 +95,8 @@ jobs:
           curl --fail --silent http://127.0.0.1:18081/ > /dev/null
           python ops/probe.py 2 > smoke.log
           python -c 'import json; assert json.loads(open("smoke.log").readlines()[-1])["error_rate"] == 0'
+          docker compose --env-file .env.example exec -T api python - < ops/parser_smoke.py
+          python ops/interruption.py
           python ops/recovery.py
           docker compose --env-file .env.example exec -T api python - < ops/failure.py
           docker compose --env-file .env.example exec -T api python - unavailable < ops/failure.py
