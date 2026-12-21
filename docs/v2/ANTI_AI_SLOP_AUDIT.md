@@ -2,6 +2,33 @@
 
 **Local review complete. Owner review pending. Production release blocked.** The 95/100 evaluation belongs to the Phase 9.3 freeze. No new score was assigned.
 
+## Native Windows startup correction after owner review
+
+The earlier three cycles ran against the synthetic workspace. The owner workspace had its own hardcoded 55447 in backend/local_workspace.py. PostgreSQL 17 recorded that option in student-local/postgres/postmaster.opts. A connect-only probe could see no listener while Windows excluded 55391 through 55490. Exclusive loopback bind returned 10013 on 55447 and succeeded on 15432.
+
+At e142c12, backend/workspace_ports.py checks IPv4 exclusions and probes exclusive loopback binds in order from 15432 through 15447. If netsh is unavailable Winsock still checks each candidate. Exhaustion fails explicitly. There is a short race between closing a probe and PostgreSQL binding. A failed pg_ctl startup is reported rather than treating arbitrary database errors as port conflicts. No reservation edits or elevation are needed.
+
+A fresh start rechecks availability. PostgreSQL writes its own postmaster.opts and postmaster.pid. The launcher records db_port in student-local/startup-state.json for diagnostics only. One selected port feeds pg_ctl, preparation, migrations, application and login connections. The HTTP port remains 18080. Test instances keep their override with fallback 15448 through 15463. Integration tests reject the legacy and current owner range.
+
+The workspace lock protects replacement of run markers. A stale server lock remains subject to PostgreSQL checks. For a live leftover server the launcher checks pg_ctl status, readiness, loopback binding, cluster path and authenticated server identity against the local postmaster file. It rechecks PID, directory, start time and port before targeted shutdown. No process is killed by port or name.
+
+The first forced conflict returned 10048 on 15432. PostgreSQL started on 15433 but the worker exited during Alembic without a captured cause. This attempt is excluded from the pass count. The correction retains a process handle for diagnostics and supports authenticated recovery of the dedicated cluster. No evidence establishes why that worker exited.
+
+### Windows verification after correction
+
+| Run | Database port | HTTP and build | Shutdown |
+|---|---:|---|---|
+| 1, recovered while preferred port held | 15433 | 200, matched dist | Both listeners closed |
+| 2 | 15432 | 200, matched dist | Both listeners closed |
+| 3 | 15432 | 200, matched dist | Both listeners closed |
+| 4 | 15432 | 200, matched dist | Both listeners closed |
+| 5 | 15432 | 200, matched dist | Both listeners closed |
+| 6, owner review | 15432 | 200, matched dist | Left running |
+
+All six runs matched the pre-launch cluster identifier, credential file digest, migration 0017 and read-only row counts and sorted row fingerprints for 28 tables in auth and public. Private fingerprints remain outside source control. A separate native curl returned 200 after launcher exit. Check-Nexora confirmed identity, schema, database, frontend and English OCR. PostgreSQL listeners on 5432 and 5433 and Docker QA on 18081 retained their original process IDs. WSL listed docker-desktop as running.
+
+Five focused Windows tests passed with one dependency deprecation warning (python -m pytest tests/test_workspace_ports.py -q from backend). These cover exclusion parsing, legacy exclusion and test fallback, an occupied real socket, exhaustion and protection of owner ports. Section 12 records the earlier product audit suite, not a rerun for this launcher patch.
+
 ## 1. Method
 
 Starting at f32d0f5 on v2-development, I inspected the running Windows build, compared visual hierarchy and navigation, followed synthetic student tasks, then traced the underlying routes, state and service behavior. The [findings register](PHASE_10A_FINDINGS.md) was saved at 7a6580d before edits. Implementation checkpoint e07d61f and evidence checkpoint 7d6d9c0 separate the fixes from their verification.
