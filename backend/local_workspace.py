@@ -20,6 +20,7 @@ from urllib.request import urlopen
 import asyncpg
 import jwt
 import uvicorn
+from workspace_ports import select_port
 from fastapi import Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -37,12 +38,12 @@ RUN_ID = uuid.uuid4().hex
 CLUSTER = DATA / "postgres"
 DIST = ROOT.parent / "frontend/dist"
 ORIGIN = "http://127.0.0.1:18080"
-PORT = int(os.getenv("NEXORA_TEST_PORT", "55448")) if TEST else 55447
+DB_PORT = None
 
 
 def report(stage, **details):
     """Publish a non-sensitive status for the launcher and its diagnostics."""
-    state = {"id": RUN_ID, "pid": os.getpid(), "stage": stage, **details}
+    state = {"id": RUN_ID, "pid": os.getpid(), "stage": stage, "db_port": DB_PORT, **details}
     temporary = DATA / f"startup-{RUN_ID}.tmp"
     temporary.write_text(json.dumps(state), encoding="utf-8")
     # Windows readers can temporarily deny replacement of the status file.
@@ -387,7 +388,43 @@ def main():
                 STOP.unlink()
 
 
+async def verify_existing(admin, port, identity):
+    # The workspace lock is held. Require the authenticated server itself to
+    # report the same data directory and postmaster identity before adoption.
+    db = await asyncpg.connect(host="127.0.0.1", port=port, user="postgres",
+                               database="postgres", password=admin, timeout=5)
+    try:
+        directory = await db.fetchval("SHOW data_directory")
+        remote = await db.fetchval("SELECT pg_read_file('postmaster.pid')")
+        if not Path(directory).samefile(CLUSTER) or remote.splitlines()[:4] != identity:
+            raise RuntimeError("Existing database identity mismatch. No process stopped.")
+    finally:
+        await db.close()
+
+
 def start():
+    global DB_PORT
+    pidfile = CLUSTER / "postmaster.pid"
+    existing = None
+    if pidfile.exists():
+        # Never remove a server lock or adopt an existing process based on a PID.
+        # pg_ctl status 3 means down. PostgreSQL checks stale locks on start.
+        status = subprocess.run(
+            [BIN / "pg_ctl.exe", "status", "-D", CLUSTER],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            timeout=10, creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        if status.returncode == 0:
+            lines = pidfile.read_text().splitlines()
+            if (len(lines) < 8 or not Path(lines[1]).samefile(CLUSTER)
+                    or lines[5] != "127.0.0.1" or lines[7].strip() != "ready"
+                    or not lines[0].isdigit() or not lines[3].isdigit()):
+                raise RuntimeError("Unverified local server. No process stopped.")
+            existing = lines[:4]
+        elif status.returncode != 3:
+            raise RuntimeError("Cluster status uncertain. No process stopped.")
+    DB_PORT = int(existing[3]) if existing else select_port(TEST)
+    print(f"Local PostgreSQL endpoint 127.0.0.1:{DB_PORT}", flush=True)
     config = DATA / "credentials.json"
     if not config.exists():
         if (CLUSTER / "PG_VERSION").exists():
@@ -398,8 +435,6 @@ def start():
     if not all(re.fullmatch("[0-9a-f]{64}", value) for value in (admin, runtime, key)):
         raise RuntimeError("Invalid local credentials format.")
     if not (CLUSTER / "PG_VERSION").exists():
-        if occupied(PORT):
-            raise RuntimeError(f"Port {PORT} is occupied by another service.")
         password_file = DATA / "init-password"
         password_file.write_text(admin)
         try:
@@ -407,28 +442,30 @@ def start():
                      "--pwfile", password_file, "--no-locale", "-E", "UTF8")
         finally:
             password_file.unlink(missing_ok=True)
-    owner = f"postgresql://postgres:{admin}@127.0.0.1:{PORT}/postgres"
-    login_url = f"postgresql://nexora_login:{login_password(runtime)}@127.0.0.1:{PORT}/postgres"
+    owner = f"postgresql://postgres:{admin}@127.0.0.1:{DB_PORT}/postgres"
+    login_url = f"postgresql://nexora_login:{login_password(runtime)}@127.0.0.1:{DB_PORT}/postgres"
     os.environ.update(
         APP_ENV="test" if TEST else "development",
         SUPABASE_URL=ORIGIN, SUPABASE_JWT_SECRET=key, SUPABASE_JWT_AUDIENCE="authenticated",
         CORS_ORIGINS=ORIGIN, JOBS_PROVIDER="disabled" if os.getenv("NEXORA_OFFLINE")=="1" else "remotive",
-        DATABASE_URL=f"postgresql://nexora_app:{runtime}@127.0.0.1:{PORT}/postgres",
+        DATABASE_URL=f"postgresql://nexora_app:{runtime}@127.0.0.1:{DB_PORT}/postgres",
     )
     from app.core.config import get_settings
     get_settings()
-    started = None
     report("postgresql")
-    pidfile = CLUSTER / "postmaster.pid"
-    if not occupied(PORT):
+    if existing:
+        asyncio.run(verify_existing(admin, DB_PORT, existing))
+        print("Rejoining verified local PostgreSQL cluster.", flush=True)
+    else:
         postgres("pg_ctl", "start", "-D", CLUSTER, "-l", DATA / f"postgres-{RUN_ID}.log",
-                 "-o", f"-h 127.0.0.1 -p {PORT}", "-w", "-t", "40")
-        started = pidfile.read_text().splitlines()[:3]
+                 "-o", f"-h 127.0.0.1 -p {DB_PORT}", "-w", "-t", "40")
+    started = pidfile.read_text().splitlines()[:4]
+    if ((existing and started != existing) or len(started) != 4 or not Path(started[1]).samefile(CLUSTER)
+            or started[3] != str(DB_PORT) or not started[0].isdigit()):
+        raise RuntimeError("Cannot verify PostgreSQL startup identity. No process stopped.")
     try:
         report("database preparation")
         asyncio.run(prepare(owner, runtime))
-        if started is None and pidfile.exists():
-            started = pidfile.read_text().splitlines()[:3]
         report("alembic")
         run_child([sys.executable, "-m", "alembic", "upgrade", "head"],
                   "alembic upgrade head", 180, env={**os.environ, "MIGRATION_DATABASE_URL": owner})
@@ -440,7 +477,7 @@ def start():
         report("starting Uvicorn")
         asyncio.run(serve(app))
     finally:
-        if started and pidfile.exists() and pidfile.read_text().splitlines()[:3] == started:
+        if pidfile.exists() and pidfile.read_text().splitlines()[:4] == started:
             postgres("pg_ctl", "stop", "-D", CLUSTER, "-m", "fast", "-w")
         report("stopped")
 

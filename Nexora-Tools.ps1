@@ -33,6 +33,7 @@ function Show-NexoraStartupState {
     $state = Get-NexoraStartupState
     if ($state) {
         Write-Output "Last startup stage: $($state.stage) (PID $($state.pid))"
+        if ($state.db_port) { Write-Output "Local PostgreSQL port: $($state.db_port)" }
         if ($state.error) { Write-Output "Startup error: $($state.error)" }
     }
     Write-Output "Launcher log: $(Join-Path $dataDir 'launcher.log')"

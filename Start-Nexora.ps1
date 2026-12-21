@@ -37,6 +37,7 @@ if (Test-NexoraReady) {
     $workerId = & $python $entry --background
     if ($LASTEXITCODE -or "$workerId" -notmatch '^[0-9]+$') { throw "Cannot start desktop process" }
     $worker = Get-Process -Id ([int]$workerId) -ErrorAction SilentlyContinue
+    if ($worker) { $null = $worker.Handle } # Retain exit status for early failure diagnostics.
     $deadline = [DateTime]::UtcNow.AddSeconds(180)
     $lastStage = ""
     $ready = $false

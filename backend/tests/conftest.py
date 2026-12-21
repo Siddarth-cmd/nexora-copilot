@@ -6,10 +6,11 @@ from typing import TypeVar
 from urllib.parse import urlsplit
 
 if os.getenv("RUN_DB_TESTS") == "1":
+    from workspace_ports import OWNER_PORTS
     for name in ("DATABASE_URL", "MIGRATION_DATABASE_URL"):
         url = urlsplit(os.getenv(name, ""))
         if (url.hostname not in {"127.0.0.1", "localhost", "::1"} or not url.port
-                or url.port == 55447 or url.query or url.fragment):
+                or url.port in OWNER_PORTS or url.port == 55447 or url.query or url.fragment):
             raise RuntimeError("Integration tests require an isolated local database")
 os.environ["APP_ENV"] = "test"
 os.environ["GROQ_API_KEY"] = ""
