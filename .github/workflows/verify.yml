@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   backend:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -53,8 +54,9 @@ jobs:
       - name: Check tracked source for private keys
         working-directory: .
         run: |
-          if git grep -IlE -- '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|sb_secret_[A-Za-z0-9]{30,}' -- backend/app frontend/src; then exit 1; fi
+          if git grep -IlE -- '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|gsk_[A-Za-z0-9]{40,}|AIza[A-Za-z0-9_-]{35}|sb_secret_[A-Za-z0-9]{30,}' -- backend/app frontend/src ops; then exit 1; fi
   frontend:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -73,3 +75,28 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm audit --audit-level=high
+
+  isolated-stack:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: |
+          set -eu
+          export NEXORA_QA_SIGNING_KEY="$(openssl rand -hex 48)"
+          trap 'docker compose --env-file .env.example stop' EXIT
+          pip install -r backend/runtime.lock
+          docker compose --env-file .env.example up --build -d --wait --wait-timeout 150
+          curl --fail --silent http://127.0.0.1:18081/ > /dev/null
+          python ops/probe.py 2 > smoke.log
+          python -c 'import json; assert json.loads(open("smoke.log").readlines()[-1])["error_rate"] == 0'
+          python ops/recovery.py
+          docker compose --env-file .env.example exec -T api python - < ops/failure.py
+          docker compose --env-file .env.example exec -T api python - unavailable < ops/failure.py
+          google-chrome --headless --disable-gpu --disable-dev-shm-usage --virtual-time-budget=8000 --dump-dom http://127.0.0.1:18081/ > landing.html
+          grep -q '<h1' landing.html

@@ -22,8 +22,11 @@ def prepare_async_url(raw: str) -> tuple[URL, dict[str, Any]]:
 
     connect_args: dict[str, Any] = {}
     is_local = (url.host or "") in _LOCAL_HOSTS
-    if sslmode != "disable" and not is_local:
-        connect_args["ssl"] = "require"
+    if not is_local:
+        if sslmode not in {None, "verify-full", "require"} or query:
+            raise ValueError("Unsupported remote database connection parameters")
+        connect_args["ssl"] = "verify-full"
     if url.port == 6543:
         connect_args["statement_cache_size"] = 0
+        connect_args["prepared_statement_cache_size"] = 0
     return url, connect_args

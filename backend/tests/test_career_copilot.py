@@ -1,9 +1,8 @@
 """Independent intent labels and representative deterministic learning scenarios."""
 
-from datetime import date
 import pytest
 
-from app.services.career_plan import classify, gap_analysis, plan, ROLES
+from app.services.career_plan import classify, gap_analysis, plan
 from app.services.copilot_context import respond
 
 CASES = [

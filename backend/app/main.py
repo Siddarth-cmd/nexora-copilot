@@ -1,5 +1,7 @@
 import asyncio
+import json
 import logging
+import time
 import uuid
 from contextlib import asynccontextmanager
 
@@ -10,7 +12,7 @@ from starlette.formparsers import MultiPartParser
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
-from app.core.errors import register_error_handlers
+from app.core.errors import error_response, register_error_handlers
 from app.db.session import get_sessionmaker
 
 logger = logging.getLogger("nexora.tasks")
@@ -85,6 +87,8 @@ async def lifespan(_: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    if settings.app_env in {"production", "staging"} and settings.migration_database_url:
+        raise RuntimeError("Migration credentials must be isolated from the API")
     # Starlette defaults to a 1 MiB disk-spooling threshold. Valid resume uploads
     # must remain memory-only under the MVP retention contract.
     MultiPartParser.spool_max_size = settings.resume_max_bytes + 64 * 1024
@@ -96,7 +100,6 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     register_error_handlers(app)
-    app.add_middleware(RequestLog)
     app.add_middleware(
         ResumeBodyLimitMiddleware,
         max_bytes=settings.resume_max_bytes + 64 * 1024,
@@ -109,30 +112,80 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    app.add_middleware(RequestLog, hosted=settings.app_env in {"staging", "production"})
     app.include_router(api_router)
     return app
 
 
 class RequestLog:
-    def __init__(self, app):
+    def __init__(self, app, hosted=False):
+        self.hosted = hosted
         self.app = app
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         request_id = uuid.uuid4().hex
+        start = time.monotonic()
+        started = False
 
         async def respond(message):
+            nonlocal started
             if message["type"] == "http.response.start":
+                started = True
                 headers = message.setdefault("headers", [])
-                headers.append((b"x-request-id", request_id.encode()))
-                headers.append((b"cache-control", b"no-store"))
+                headers.extend([
+                    (b"x-request-id", request_id.encode()),
+                    (b"cache-control", b"no-store"),
+                    (b"x-content-type-options", b"nosniff"),
+                    (b"x-frame-options", b"DENY"),
+                    (b"referrer-policy", b"no-referrer"),
+                ])
+                if self.hosted:
+                    headers.append((b"strict-transport-security", b"max-age=31536000"))
                 status = message["status"]
-                event = "authentication_failure" if status == 401 else "request"
-                logger.info('{"event":"%s","id":"%s","status":%d}', event, request_id, status)
+                logger.info(json.dumps({
+                    "event": "authentication_failure" if status == 401 else "request",
+                    "id": request_id, "status": status,
+                    "route": getattr(scope.get("route"), "path", "unmatched"),
+                    "duration_ms": round((time.monotonic() - start) * 1000, 2),
+                }, separators=(",", ":")))
             await send(message)
 
-        await self.app(scope, receive, respond)
+        try:
+            # Bound ordinary API bodies before the JSON parser, including chunked input.
+            if scope["method"] in {"POST", "PUT", "PATCH", "DELETE"} and not (
+                scope["method"] == "POST" and scope["path"] == "/api/v1/resumes"
+            ):
+                body = bytearray()
+                while True:
+                    message = await receive()
+                    if message["type"] == "http.disconnect":
+                        return
+                    if len(body) + len(message.get("body", b"")) > 2 * 1024**2:
+                        response = error_response(413, "PAYLOAD_TOO_LARGE", "Request too large.")
+                        return await response(scope, receive, respond)
+                    body.extend(message.get("body", b""))
+                    if not message.get("more_body"):
+                        break
+                delivered = False
+
+                async def replay():
+                    nonlocal delivered
+                    if delivered:
+                        return await receive()
+                    delivered = True
+                    return {"type": "http.request", "body": bytes(body)}
+
+                return await self.app(scope, replay, respond)
+            await self.app(scope, receive, respond)
+        except Exception as exc:
+            if started:
+                raise
+            logger.error(json.dumps({"event": "internal_error", "id": request_id,
+                                     "type": type(exc).__name__}))
+            response = error_response(500, "INTERNAL_ERROR", "An unexpected error occurred.")
+            await response(scope, receive, respond)
 
 
 class ResumeBodyLimitMiddleware:

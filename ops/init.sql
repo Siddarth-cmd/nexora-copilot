@@ -1,0 +1,8 @@
+CREATE ROLE anon NOLOGIN;
+CREATE ROLE authenticated NOLOGIN;
+CREATE ROLE service_role NOLOGIN;
+CREATE ROLE nexora_deleter NOLOGIN NOINHERIT;
+CREATE ROLE nexora_maintenance NOLOGIN NOINHERIT;
+CREATE ROLE nexora_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD 'synthetic-runtime';
+CREATE SCHEMA auth;
+CREATE TABLE auth.users (id uuid PRIMARY KEY, email text);

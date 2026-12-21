@@ -189,7 +189,7 @@ def create_job_provider_from_env() -> JobProvider:
     default = "mock" if settings.app_env == "test" else settings.jobs_provider
     provider_name = os.getenv("JOBS_PROVIDER", default).strip().casefold()
     if provider_name == "mock" and (
-        settings.app_env == "production" or os.getenv("APP_ENV", "").lower() == "production"
+        settings.app_env in {"production", "staging"} or os.getenv("APP_ENV", "").lower() in {"production", "staging"}
     ):
         raise JobProviderConfigurationError("Mock listings are disabled in production.")
     if provider_name == "mock":

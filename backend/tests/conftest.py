@@ -3,7 +3,17 @@ from collections.abc import Callable
 from typing import TypeVar
 
 # Test environment: set BEFORE the app is imported. Real env vars override any .env file.
+from urllib.parse import urlsplit
+
+if os.getenv("RUN_DB_TESTS") == "1":
+    for name in ("DATABASE_URL", "MIGRATION_DATABASE_URL"):
+        url = urlsplit(os.getenv(name, ""))
+        if (url.hostname not in {"127.0.0.1", "localhost", "::1"} or not url.port
+                or url.port == 55447 or url.query or url.fragment):
+            raise RuntimeError("Integration tests require an isolated local database")
 os.environ["APP_ENV"] = "test"
+os.environ["GROQ_API_KEY"] = ""
+os.environ["JOOBLE_INDIA_API_KEY"] = ""
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["SUPABASE_URL"] = "https://testref.supabase.co"
 os.environ["SUPABASE_JWT_AUDIENCE"] = "authenticated"

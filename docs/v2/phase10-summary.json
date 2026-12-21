@@ -1,0 +1,673 @@
+{
+  "status": "PARTIAL",
+  "baseline": "4b7bce8",
+  "backend": "654 passed, 2 warnings in 172.28s (0:02:52)",
+  "frontend": [
+    "\u2139 pass 50",
+    "\u2139 fail 0",
+    "\u2139 skipped 0"
+  ],
+  "browser": 37,
+  "journey": 221,
+  "responsive": {
+    "routes": [
+      "/",
+      "/jobs",
+      "/login",
+      "/signup",
+      "/forgot-password",
+      "/reset-password",
+      "dashboard",
+      "applications",
+      "applications/new",
+      "approvals",
+      "calendar",
+      "interview-prep",
+      "roadmap",
+      "profile",
+      "resume",
+      "ai",
+      "studio",
+      "jobs",
+      "copilot"
+    ],
+    "widths": [
+      320,
+      360,
+      390,
+      430,
+      768,
+      1024,
+      1280,
+      1366,
+      1440,
+      1920
+    ],
+    "overflow": 0,
+    "axe_findings": 0
+  },
+  "state_recovery": 24,
+  "targeted": [
+    [
+      "Save locked during request",
+      true
+    ],
+    [
+      "Failed settings preserve draft and allow retry",
+      true
+    ],
+    [
+      "Local preference persists",
+      true
+    ],
+    [
+      "Local processing disclosed",
+      true
+    ],
+    [
+      "Injected unavailable provider blocks verification",
+      true
+    ],
+    [
+      "No consent uses disclosed local answer",
+      true
+    ],
+    [
+      "Forced colors dialog focus",
+      true
+    ],
+    [
+      "Named dialog in browser accessibility tree",
+      true
+    ],
+    [
+      "Forced colors focus restored",
+      true
+    ]
+  ],
+  "accessibility_views": 24,
+  "windows_dist_http200": 3,
+  "windows_closed": 3,
+  "browser_harness": [
+    "tentargeted93",
+    "tenfreezemanualclose",
+    "tenstateslast93",
+    "tenfreezeclosefinal93",
+    "closejourney93",
+    "tenfreezeclosereflow93",
+    "tenfreezeclosegenuine93"
+  ],
+  "groq": [
+    {
+      "reason": "No supported suggestions",
+      "actual": "Deterministic fallback",
+      "model": "openai/gpt-oss-20b",
+      "outcome": "failed",
+      "follow": false,
+      "jobReference": true,
+      "intent": "gaps"
+    },
+    {
+      "reason": null,
+      "actual": "Groq-assisted",
+      "model": "openai/gpt-oss-20b",
+      "outcome": "success",
+      "follow": true,
+      "jobReference": true,
+      "intent": "gaps"
+    }
+  ],
+  "initial_load": [
+    {
+      "users": 10,
+      "seconds": 0.77,
+      "rps": 129.61,
+      "status": {
+        "200": 70,
+        "202": 20,
+        "201": 10
+      },
+      "error_rate": 0.0,
+      "ms": {
+        "jwt_preferences": {
+          "median": 62.19,
+          "p95": 83.75
+        },
+        "dashboard": {
+          "median": 51.075,
+          "p95": 161.59
+        },
+        "profile": {
+          "median": 48.42,
+          "p95": 183.33
+        },
+        "discovery": {
+          "median": 51.260000000000005,
+          "p95": 207.43
+        },
+        "tracker": {
+          "median": 45.36,
+          "p95": 116.17
+        },
+        "calendar": {
+          "median": 48.05,
+          "p95": 163.18
+        },
+        "resume_queue": {
+          "median": 64.53999999999999,
+          "p95": 161.22
+        },
+        "conversation": {
+          "median": 70.805,
+          "p95": 100.59
+        },
+        "local_guidance_queue": {
+          "median": 52.885000000000005,
+          "p95": 125.42
+        },
+        "resume_read": {
+          "median": 42.03,
+          "p95": 138.36
+        }
+      },
+      "db_connections": 6
+    },
+    {
+      "users": 25,
+      "seconds": 1.72,
+      "rps": 145.0,
+      "status": {
+        "200": 175,
+        "202": 50,
+        "201": 25
+      },
+      "error_rate": 0.0,
+      "ms": {
+        "jwt_preferences": {
+          "median": 182.87,
+          "p95": 348.74
+        },
+        "dashboard": {
+          "median": 94.2,
+          "p95": 553.56
+        },
+        "profile": {
+          "median": 86.8,
+          "p95": 308.41
+        },
+        "discovery": {
+          "median": 118.41,
+          "p95": 534.02
+        },
+        "tracker": {
+          "median": 136.6,
+          "p95": 369.35
+        },
+        "calendar": {
+          "median": 143.5,
+          "p95": 398.01
+        },
+        "resume_queue": {
+          "median": 165.44,
+          "p95": 285.18
+        },
+        "conversation": {
+          "median": 168.38,
+          "p95": 212.42
+        },
+        "local_guidance_queue": {
+          "median": 158.71,
+          "p95": 225.09
+        },
+        "resume_read": {
+          "median": 112.12,
+          "p95": 204.31
+        }
+      },
+      "db_connections": 6
+    },
+    {
+      "users": 50,
+      "seconds": 4.99,
+      "rps": 100.27,
+      "status": {
+        "200": 350,
+        "202": 100,
+        "201": 50
+      },
+      "error_rate": 0.0,
+      "ms": {
+        "jwt_preferences": {
+          "median": 398.055,
+          "p95": 1415.74
+        },
+        "dashboard": {
+          "median": 349.695,
+          "p95": 1425.89
+        },
+        "profile": {
+          "median": 385.97,
+          "p95": 1460.24
+        },
+        "discovery": {
+          "median": 314.525,
+          "p95": 839.8
+        },
+        "tracker": {
+          "median": 326.03499999999997,
+          "p95": 1576.82
+        },
+        "calendar": {
+          "median": 345.165,
+          "p95": 1083.68
+        },
+        "resume_queue": {
+          "median": 306.49,
+          "p95": 1749.41
+        },
+        "conversation": {
+          "median": 344.84,
+          "p95": 1287.69
+        },
+        "local_guidance_queue": {
+          "median": 139.915,
+          "p95": 910.84
+        },
+        "resume_read": {
+          "median": 157.405,
+          "p95": 866.04
+        }
+      },
+      "db_connections": 6
+    },
+    {
+      "users": 100,
+      "seconds": 6.75,
+      "rps": 146.26,
+      "status": {
+        "200": 673,
+        "202": 179,
+        "201": 94,
+        "503": 40,
+        "404": 1
+      },
+      "error_rate": 0.04154002026342452,
+      "ms": {
+        "jwt_preferences": {
+          "median": 616.725,
+          "p95": 2715.12
+        },
+        "dashboard": {
+          "median": 470.84000000000003,
+          "p95": 1552.57
+        },
+        "profile": {
+          "median": 483.92,
+          "p95": 847.5
+        },
+        "discovery": {
+          "median": 584.77,
+          "p95": 779.02
+        },
+        "tracker": {
+          "median": 639.9300000000001,
+          "p95": 776.23
+        },
+        "calendar": {
+          "median": 614.955,
+          "p95": 831.23
+        },
+        "resume_queue": {
+          "median": 625.29,
+          "p95": 893.32
+        },
+        "conversation": {
+          "median": 604.235,
+          "p95": 989.7
+        },
+        "local_guidance_queue": {
+          "median": 458.75,
+          "p95": 779.62
+        },
+        "resume_read": {
+          "median": 354.31,
+          "p95": 771.09
+        }
+      },
+      "db_connections": 6
+    }
+  ],
+  "initial_samples": {
+    "api": {
+      "peak_sample_percent": 104.05,
+      "peak_sample_MiB": 132.9
+    },
+    "db": {
+      "peak_sample_percent": 27.39,
+      "peak_sample_MiB": 66.13
+    }
+  },
+  "polling_load": [
+    {
+      "users": 10,
+      "seconds": 0.87,
+      "rps": 126.11,
+      "status": {
+        "200": 80,
+        "202": 20,
+        "201": 10
+      },
+      "error_rate": 0.0,
+      "ms": {
+        "jwt_preferences": {
+          "median": 44.335,
+          "p95": 50.91
+        },
+        "dashboard": {
+          "median": 29.52,
+          "p95": 32.89
+        },
+        "profile": {
+          "median": 31.92,
+          "p95": 39.22
+        },
+        "discovery": {
+          "median": 36.34,
+          "p95": 45.32
+        },
+        "tracker": {
+          "median": 29.53,
+          "p95": 36.38
+        },
+        "calendar": {
+          "median": 30.215,
+          "p95": 37.7
+        },
+        "resume_queue": {
+          "median": 67.855,
+          "p95": 85.39
+        },
+        "conversation": {
+          "median": 132.38,
+          "p95": 168.67
+        },
+        "local_guidance_queue": {
+          "median": 73.25,
+          "p95": 122.41
+        },
+        "task_status": {
+          "median": 23.58,
+          "p95": 34.7
+        },
+        "resume_read": {
+          "median": 65.3,
+          "p95": 99.3
+        }
+      },
+      "db_connections": 6
+    },
+    {
+      "users": 25,
+      "seconds": 2.5,
+      "rps": 109.85,
+      "status": {
+        "200": 200,
+        "202": 50,
+        "201": 25
+      },
+      "error_rate": 0.0,
+      "ms": {
+        "jwt_preferences": {
+          "median": 166.33,
+          "p95": 331.41
+        },
+        "dashboard": {
+          "median": 151.82,
+          "p95": 260.08
+        },
+        "profile": {
+          "median": 163.55,
+          "p95": 261.14
+        },
+        "discovery": {
+          "median": 220.5,
+          "p95": 659.72
+        },
+        "tracker": {
+          "median": 232.14,
+          "p95": 879.3
+        },
+        "calendar": {
+          "median": 179.46,
+          "p95": 652.41
+        },
+        "resume_queue": {
+          "median": 136.86,
+          "p95": 764.05
+        },
+        "conversation": {
+          "median": 112.02,
+          "p95": 423.07
+        },
+        "local_guidance_queue": {
+          "median": 104.34,
+          "p95": 377.47
+        },
+        "task_status": {
+          "median": 38.55,
+          "p95": 93.33
+        },
+        "resume_read": {
+          "median": 31.49,
+          "p95": 109.47
+        }
+      },
+      "db_connections": 6
+    },
+    {
+      "users": 50,
+      "seconds": 3.64,
+      "rps": 151.16,
+      "status": {
+        "200": 400,
+        "202": 100,
+        "201": 50
+      },
+      "error_rate": 0.0,
+      "ms": {
+        "jwt_preferences": {
+          "median": 159.6,
+          "p95": 532.57
+        },
+        "dashboard": {
+          "median": 136.19,
+          "p95": 442.57
+        },
+        "profile": {
+          "median": 152.255,
+          "p95": 857.25
+        },
+        "discovery": {
+          "median": 194.72500000000002,
+          "p95": 893.51
+        },
+        "tracker": {
+          "median": 228.10000000000002,
+          "p95": 974.4
+        },
+        "calendar": {
+          "median": 400.89,
+          "p95": 723.81
+        },
+        "resume_queue": {
+          "median": 366.57500000000005,
+          "p95": 830.02
+        },
+        "conversation": {
+          "median": 239.25,
+          "p95": 479.11
+        },
+        "local_guidance_queue": {
+          "median": 235.21499999999997,
+          "p95": 471.87
+        },
+        "task_status": {
+          "median": 133.69,
+          "p95": 451.02
+        },
+        "resume_read": {
+          "median": 53.144999999999996,
+          "p95": 413.11
+        }
+      },
+      "db_connections": 6
+    },
+    {
+      "users": 100,
+      "seconds": 6.04,
+      "rps": 173.06,
+      "status": {
+        "200": 737,
+        "202": 162,
+        "201": 81,
+        "503": 66
+      },
+      "error_rate": 0.06309751434034416,
+      "ms": {
+        "jwt_preferences": {
+          "median": 600.0,
+          "p95": 1397.52
+        },
+        "dashboard": {
+          "median": 283.31,
+          "p95": 2060.93
+        },
+        "profile": {
+          "median": 326.0,
+          "p95": 1438.24
+        },
+        "discovery": {
+          "median": 404.685,
+          "p95": 1587.72
+        },
+        "tracker": {
+          "median": 432.595,
+          "p95": 1279.93
+        },
+        "calendar": {
+          "median": 301.71500000000003,
+          "p95": 939.56
+        },
+        "resume_queue": {
+          "median": 374.39,
+          "p95": 906.8
+        },
+        "conversation": {
+          "median": 294.38,
+          "p95": 875.53
+        },
+        "local_guidance_queue": {
+          "median": 280.61,
+          "p95": 1288.35
+        },
+        "task_status": {
+          "median": 236.0,
+          "p95": 657.63
+        },
+        "resume_read": {
+          "median": 117.28,
+          "p95": 676.1
+        }
+      },
+      "db_connections": 6
+    }
+  ],
+  "final_smoke": [
+    {
+      "users": 2,
+      "seconds": 1.68,
+      "rps": 13.07,
+      "status": {
+        "200": 16,
+        "202": 4,
+        "201": 2
+      },
+      "error_rate": 0.0,
+      "ms": {
+        "jwt_preferences": {
+          "median": 29.605,
+          "p95": 33.54
+        },
+        "dashboard": {
+          "median": 84.875,
+          "p95": 147.86
+        },
+        "profile": {
+          "median": 122.495,
+          "p95": 138.31
+        },
+        "discovery": {
+          "median": 150.04500000000002,
+          "p95": 190.59
+        },
+        "tracker": {
+          "median": 110.10499999999999,
+          "p95": 184.35
+        },
+        "calendar": {
+          "median": 135.715,
+          "p95": 137.85
+        },
+        "resume_queue": {
+          "median": 33.925,
+          "p95": 41.92
+        },
+        "conversation": {
+          "median": 28.505,
+          "p95": 28.88
+        },
+        "local_guidance_queue": {
+          "median": 45.665,
+          "p95": 62.62
+        },
+        "task_status": {
+          "median": 348.12,
+          "p95": 686.49
+        },
+        "resume_read": {
+          "median": 20.27,
+          "p95": 21.95
+        }
+      },
+      "db_connections": 4
+    }
+  ],
+  "restore": {
+    "snapshot": "0017|204|32",
+    "dump_s": 2.2503376000001936,
+    "restore_s": 15.9924160999999,
+    "restart_s": 10.54420489999984,
+    "restored_read_write": true
+  },
+  "db_faults": [
+    "health 200 ready 200",
+    "Recovered after connection invalidation",
+    "health 200 ready 503"
+  ],
+  "npm": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "linux_audit": {
+    "entries": 64,
+    "findings": 0
+  },
+  "python_audit": {
+    "entries": 76,
+    "findings": 0
+  }
+}

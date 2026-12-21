@@ -1,8 +1,22 @@
 # Production and release validation
 
+## Phase 10 | PARTIAL | Release blocked
+
+[Engineering report](PHASE_10_PRODUCTION_ENGINEERING_REPORT.md) and [local results](phase10-summary.json). Local API hardening, test containers, restore drills and regression checks are recorded separately from hosted acceptance. The Phase 9.3 freeze remains in force.
+
+| Severity | Required before release | Evidence required |
+|---|---|---|
+| Critical gate | Hosted identity, tenant isolation and grants | Two independent test users across all resources, JWT rotation, logout, recovery, denial via direct database API |
+| High | Capacity and job durability | Resolve 100-user 503s under agreed SLO, kill active workers and verify safe recovery, benchmark OCR sandbox |
+| High | Provider safeguards | Durable aggregate token limits before paid or replicated use, live consent withdrawal and injection tests, authorized regional access only |
+| High | Data lifecycle | Approve retention, demonstrate full export, erasure, encrypted off-host restore and rollback |
+| High | Supply chain and hosting | Approve licenses, verify secrets, dependency and image scans, hosted CI, HTTPS edge limits and alert delivery |
+| Medium | Release usability | Real GPU and device traces, independent assistive technology validation and owner sign-off |
+
+
 **OWNER APPROVED — DESIGN FROZEN — LOCALLY VERIFIED WITH DOCUMENTED LIMITATIONS.**
 
-Phase 9.3 is closed on `v2-development`. The owner accepted the 95/100 internal evaluation and documented limits. Preserve the approved design foundation. Only identified functional, accessibility or security defects justify visual changes. Phase 10 awaits a separate owner specification. No implementation or deployment is authorized by this closure.
+Phase 9.3 is closed on `v2-development`. The owner accepted the 95/100 internal evaluation and documented limits. Preserve the approved design foundation. Only identified functional, accessibility or security defects justify visual changes. The subsequent Phase 10 specification authorizes local engineering only.
 
 [Final review](PHASE_093_UI_UX_FINAL_REPORT.md) · [Recorded results](phase93-summary.json) · [Release gates](RELEASE_BLOCKERS.md)
 

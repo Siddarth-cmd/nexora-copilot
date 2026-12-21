@@ -1,0 +1,69 @@
+name: nexora-qa10
+x-api: &api
+  build: backend
+  image: nexora-qa10-api
+  network_mode: service:db
+  read_only: true
+  tmpfs: ["/tmp:size=64m,noexec,nosuid"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 1536m
+  cpus: 2
+  pids_limit: 100
+  environment: &runtime
+    APP_ENV: test
+    SUPABASE_URL: http://127.0.0.1:18081
+    SUPABASE_JWT_SECRET: ${NEXORA_QA_SIGNING_KEY:?generate an ephemeral QA key}
+    DATABASE_URL: postgresql+asyncpg://nexora_app:synthetic-runtime@127.0.0.1/postgres
+    CORS_ORIGINS: http://127.0.0.1:18081
+    JOBS_PROVIDER: mock
+    AI_ENABLED: "false"
+services:
+  db:
+    image: postgres@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+    environment:
+      POSTGRES_PASSWORD: synthetic-isolated
+    command: [postgres, -c, listen_addresses=127.0.0.1]
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 160
+    volumes:
+      - qa-data:/var/lib/postgresql/data
+      - ./ops/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres]
+      interval: 3s
+      retries: 20
+  migrate:
+    <<: *api
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *runtime
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://postgres:synthetic-isolated@127.0.0.1/postgres
+    command: [alembic, upgrade, head]
+    healthcheck: {disable: true}
+  api:
+    <<: *api
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    stop_grace_period: 80s
+  web:
+    build:
+      context: frontend
+      args:
+        VITE_API_BASE_URL: http://127.0.0.1:18081
+        VITE_SUPABASE_URL: http://127.0.0.1:18081
+        VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_synthetic
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:18081:8080"]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,noexec,nosuid"]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 32
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+volumes:
+  qa-data:

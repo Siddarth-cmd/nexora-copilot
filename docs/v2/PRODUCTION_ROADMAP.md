@@ -1,12 +1,19 @@
 # Nexora Copilot 2.0 master roadmap
 
+## Phase 10 | PARTIAL | Release blocked
+
+[Engineering report](PHASE_10_PRODUCTION_ENGINEERING_REPORT.md) and [local results](phase10-summary.json). Local API hardening, test containers, restore drills and regression checks are recorded separately from hosted acceptance. The Phase 9.3 freeze remains in force.
+
+Next decision points are hosted staging authorization, workload isolation and release budget. See [open gates](RELEASE_BLOCKERS.md). Older roadmap notes below describe their original milestones.
+
+
 **OWNER APPROVED — DESIGN FROZEN — LOCALLY VERIFIED WITH DOCUMENTED LIMITATIONS.**
 
-Phase 9.3 is closed on `v2-development`. The owner accepted the 95/100 internal evaluation and documented limits. Preserve the approved design foundation. Only identified functional, accessibility or security defects justify visual changes. Phase 10 awaits a separate owner specification. No implementation or deployment is authorized by this closure.
+Phase 9.3 is closed on `v2-development`. The owner accepted the 95/100 internal evaluation and documented limits. Preserve the approved design foundation. Only identified functional, accessibility or security defects justify visual changes. The subsequent Phase 10 specification authorizes local engineering only.
 
 [Final review](PHASE_093_UI_UX_FINAL_REPORT.md) · [Recorded results](phase93-summary.json) · [Release gates](RELEASE_BLOCKERS.md)
 
-Phases 0–9.3 are the existing implementation baseline. Earlier partial results and deferred release requirements remain historical evidence. Phase 10 is the next planned stage and Phase 11 remains deferred.
+Phases 0–9.3 are the existing implementation baseline. Earlier partial results and deferred release requirements remain historical evidence. Phase 10 is partial. Phase 11 remains deferred.
 
 | Stage | Outstanding validation | Evidence needed before release |
 |---|---|---|

@@ -2,8 +2,11 @@
 
 import asyncio
 import json
+import logging
 import re
+import threading
 import time
+from collections import deque
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -133,6 +136,41 @@ async def admission(db, uid, op, s):
     return grant, rid, None
 
 
+class ProviderBudget:
+    """One backend process, shared by all accounts and provider retries."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.starts = deque()
+        self.active = 0
+
+    def call(self, settings, generate, **kwargs):
+        with self.lock:
+            now = time.monotonic()
+            while self.starts and self.starts[0] <= now - 86400:
+                self.starts.popleft()
+            minute = getattr(settings, "ai_global_per_minute", 30)
+            if (self.active >= getattr(settings, "ai_global_concurrency", 4)
+                    or len(self.starts) >= getattr(settings, "ai_global_per_day", 500)
+                    or (len(self.starts) >= minute and self.starts[-minute] > now - 60)):
+                raise BudgetExceeded
+            self.active += 1
+            self.starts.append(now)
+        try:
+            return generate(**kwargs)
+        finally:
+            # A cancelled awaiting coroutine must not release a still-running thread.
+            with self.lock:
+                self.active -= 1
+
+
+class BudgetExceeded(Exception):
+    pass
+
+
+budget = ProviderBudget()
+
+
 async def invoke(s, prompt, schema, meta, verify):
     try:
         label, model, _ = selection(s)
@@ -155,7 +193,7 @@ async def invoke(s, prompt, schema, meta, verify):
             )
             try:
                 output = await asyncio.to_thread(
-                    provider.generate_structured, prompt=prompt, response_model=schema
+                    budget.call, s, provider.generate_structured, prompt=prompt, response_model=schema
                 )
                 meta.update(
                     usage=provider.usage,
@@ -171,6 +209,8 @@ async def invoke(s, prompt, schema, meta, verify):
                 if not exc.retryable or attempt == s.ai_max_retries or exc.category == "rate_limit":
                     raise
                 await asyncio.sleep(0.4)
+    except BudgetExceeded:
+        meta["reason"] = "Rate limited"
     except LLMProviderError as exc:
         meta["reason"] = {
             "permission": "Provider access denied",
@@ -263,4 +303,8 @@ async def request_ai(uid, op, instruction, data, accept):
                 ),
                 {"uid": uid, "id": rid, "data": json.dumps(meta)},
             )
+        logging.getLogger("nexora.ai").info(json.dumps({
+            "event": "ai_result", "outcome": meta["outcome"],
+            "fallback": meta["fallback"], "duration_ms": meta["duration_ms"],
+        }))
         return result, meta

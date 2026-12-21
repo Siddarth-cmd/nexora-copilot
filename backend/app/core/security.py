@@ -88,5 +88,13 @@ class TokenVerifier:
         sub = claims.get("sub")
         if not isinstance(sub, str) or not sub:
             raise unauthenticated()
+        if self._settings.app_env in {"production", "staging"}:
+            from uuid import UUID
+            try:
+                UUID(sub)
+            except ValueError:
+                raise unauthenticated() from None
+            if claims.get("role") != "authenticated":
+                raise unauthenticated()
         email = claims.get("email")
         return AuthUser(id=sub, email=email if isinstance(email, str) else None)
