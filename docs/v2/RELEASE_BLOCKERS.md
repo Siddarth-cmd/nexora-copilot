@@ -2,12 +2,19 @@
 
 ## Phase 10 | PARTIAL | Release blocked
 
+Closure verified bounded admission with zero errors in the 100-user retest, interrupted document rollback, synthetic deletion, restore and restricted images. The QA result does not authorize release. See the [closure report](PHASE_10_PRODUCTION_ENGINEERING_REPORT.md) and [measurements](phase10-summary.json).
+
+- Implementation gates include 15 distinct high API image advisories without listed fixes, hosted parser isolation (currently disabled), complete account erasure including cited evidence, durable multi-instance budgets and worker leases.
+- External gates include hosted Supabase and Actions, independent security and privacy review, asset rights, off-host restore and a staging load test.
+- Owner gates include retention policy, staging credentials through a secret manager, hosting budget and separate authorization for any push.
+- Hardware gates include independent screen-reader, phone, tablet and native GPU checks. Static interview practice remains available without executing submissions.
+
 [Engineering report](PHASE_10_PRODUCTION_ENGINEERING_REPORT.md) and [local results](phase10-summary.json). Local API hardening, test containers, restore drills and regression checks are recorded separately from hosted acceptance. The Phase 9.3 freeze remains in force.
 
 | Severity | Required before release | Evidence required |
 |---|---|---|
 | Critical gate | Hosted identity, tenant isolation and grants | Two independent test users across all resources, JWT rotation, logout, recovery, denial via direct database API |
-| High | Capacity and job durability | Resolve 100-user 503s under agreed SLO, kill active workers and verify safe recovery, benchmark OCR sandbox |
+| High | Capacity and job durability | Local burst and killed-worker drills passed. Verify sustained staging SLO, lease ownership and OCR sandbox before enabling hosted uploads |
 | High | Provider safeguards | Durable aggregate token limits before paid or replicated use, live consent withdrawal and injection tests, authorized regional access only |
 | High | Data lifecycle | Approve retention, demonstrate full export, erasure, encrypted off-host restore and rollback |
 | High | Supply chain and hosting | Approve licenses, verify secrets, dependency and image scans, hosted CI, HTTPS edge limits and alert delivery |

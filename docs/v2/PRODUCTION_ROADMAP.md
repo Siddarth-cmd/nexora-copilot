@@ -2,6 +2,13 @@
 
 ## Phase 10 | PARTIAL | Release blocked
 
+Closure verified bounded admission with zero errors in the 100-user retest, interrupted document rollback, synthetic deletion, restore and restricted images. The QA result does not authorize release. See the [closure report](PHASE_10_PRODUCTION_ENGINEERING_REPORT.md) and [measurements](phase10-summary.json).
+
+- Implementation gates include 15 distinct high API image advisories without listed fixes, hosted parser isolation (currently disabled), complete account erasure including cited evidence, durable multi-instance budgets and worker leases.
+- External gates include hosted Supabase and Actions, independent security and privacy review, asset rights, off-host restore and a staging load test.
+- Owner gates include retention policy, staging credentials through a secret manager, hosting budget and separate authorization for any push.
+- Hardware gates include independent screen-reader, phone, tablet and native GPU checks. Static interview practice remains available without executing submissions.
+
 [Engineering report](PHASE_10_PRODUCTION_ENGINEERING_REPORT.md) and [local results](phase10-summary.json). Local API hardening, test containers, restore drills and regression checks are recorded separately from hosted acceptance. The Phase 9.3 freeze remains in force.
 
 Next decision points are hosted staging authorization, workload isolation and release budget. See [open gates](RELEASE_BLOCKERS.md). Older roadmap notes below describe their original milestones.

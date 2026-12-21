@@ -1286,6 +1286,58 @@
       "Synthetic account cascade passed"
     ],
     "frontend_pass": 50,
-    "actionlint_exit": 0
+    "actionlint_exit": 0,
+    "results.json": 37,
+    "journeys/browser-results.json": 221,
+    "reflow_routes": [
+      "/",
+      "/jobs",
+      "/login",
+      "/signup",
+      "/forgot-password",
+      "/reset-password",
+      "dashboard",
+      "applications",
+      "applications/new",
+      "approvals",
+      "calendar",
+      "interview-prep",
+      "roadmap",
+      "profile",
+      "resume",
+      "ai",
+      "studio",
+      "jobs",
+      "copilot"
+    ],
+    "targeted_views": 24,
+    "state_recovery": 24,
+    "windows": {
+      "Frontend HTTP 200 matches dist": 3,
+      "Port closed": 3,
+      "Browser exit 0": 3
+    },
+    "restart_fixture_count": 100,
+    "restart_ready": 200,
+    "groq_turns": [
+      {
+        "reason": null,
+        "actual": "Groq-assisted",
+        "model": "openai/gpt-oss-20b",
+        "outcome": "success",
+        "follow": false,
+        "jobReference": true,
+        "intent": "gaps"
+      },
+      {
+        "reason": null,
+        "actual": "Groq-assisted",
+        "model": "openai/gpt-oss-20b",
+        "outcome": "success",
+        "follow": true,
+        "jobReference": true,
+        "intent": "gaps"
+      }
+    ]
   }
 }

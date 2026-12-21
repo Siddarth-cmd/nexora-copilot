@@ -1,5 +1,77 @@
 # Phase 10 production engineering review
 
+**PARTIAL — local engineering checks passed, production release blocked.**
+
+## Quality closure — local verification
+
+The previous engineering review below remains the historical record at e20778e. This section and the closure entries in phase10-summary.json supersede its load and regression results. The local Git checkpoints preserve the approved design and original migrations.
+
+### Admission and workload
+
+The previous 66/1,046 failure rate reproduced as 90/1,030 (8.74%). All 90 responses lacked the outer middleware's request ID. The same interval contained 90 Uvicorn concurrency warnings. No pool timeout or timeout exception matched the sampled logs. No evidence pointed to a database limit as the immediate cause of those rejections. The old process rejected the burst before FastAPI admission at its connection/task limit of 64.
+
+One worker now admits up to 128 connections for a 100-client burst with headroom. Before body buffering, a semaphore allows 21 concurrent requests including their background work, equivalent to three waves of seven potential database connections. Waiting longer than eight seconds returns a retryable busy response. Liveness and readiness bypass this queue. The five pooled and two overflow connections are unchanged. No automatic client retries hid failures. The negative test covers queue timeout, health access and slot recovery. Sustained overload, multiple replicas and a production SLO still require staging.
+
+| Users | Requests/s | Median ms | p95 ms | p99 ms | HTTP errors | 429 |
+|---|---:|---:|---:|---:|---:|---:|
+| Prior reproduction 100 | 167.40 | 477 | 977 | 1529 | 90 | 0 |
+| 10 | 126.55 | 43 | 94 | 105 | 0 | 0 |
+| 25 | 139.74 | 80 | 395 | 710 | 0 | 0 |
+| 50 | 154.49 | 289 | 424 | 528 | 0 | 0 |
+| 100 | 142.22 | 529 | 1557 | 2492 | 0 | 0 |
+
+The 100-user run completed 1,100 responses. Queueing traded latency for successful work. HTTP 202 measures acceptance. The probe polls document completion and reads the result. The AI path uses local queueing. Sampled peaks in closure_load are [Docker CPU %, memory MiB] per service. Connection counts include the sampler after each burst, not peak utilization. Tests on a local Windows Docker engine cannot predict hosted performance.
+
+### Interruption and privacy
+
+Run python ops/interruption.py only in the isolated QA stack with no concurrent users. It holds a short-lived lock, confirms a blocked version insert through pg_stat_activity, kills the QA API, releases the transaction and restarts the service. Recovery returned TASK_INTERRUPTED. No partial version survived. Replaying a successful request before and after restart kept one version. A peer could not read the document or task. Deleting those generated identities through privileged SQL left zero matching studio documents, versions and tasks. This is a scoped cascade check. It does not certify deletion of cited facts, full account erasure, hosted identity cleanup or user self-service. The revision protection explicitly blocks deletion of cited facts. Do not bypass it. Approve an audited retention and erasure policy before release.
+
+Provider cancellation tests interrupt an awaiting coroutine while its synthetic provider thread is running. Capacity remains reserved until completion. A second call cannot consume the occupied slot. No real provider fault was induced. Preserve request IDs on retries, never repeat confirmed actions, and require re-upload when original bytes are unavailable. The existing watchdog tests cover overdue tasks. Provider admission checks consent again before dispatch and before accepting output. Revocation cannot recall already transmitted data. Document export and record deletion tests do not establish a complete portable account export.
+
+### Documents and coding
+
+Hosted staging and production reject resume POST requests before parsing and also refuse direct document reader calls. PDF, DOCX and OCR remain enabled only in development and test. Controlled subprocess environment and memory, CPU, file size, open descriptor and core limits on Linux reduce risk but do not provide a filesystem or network sandbox. Windows lacks the Linux rlimits. The parser receives bytes through stdin and uses no user path. Test coverage includes malformed PDF, valid text/sections, oversized input, highly compressed DOCX, mocked process crash and timeout cleanup. The container adds a read-only filesystem and bounded temporary space. A dedicated egress-denied parser with no application secrets, isolated temporary storage and verified resource exhaustion handling remains a prerequisite for hosted parsing.
+
+The coding branch in backend/app/ai/interview_intelligence/workspace.py matches textual concepts and returns manual review without a correctness score. InterviewSessionPage already discloses that execution results are unavailable. Tests cover Python, Java and JavaScript with inert input. Execution is absent. No sandboxed execution capability is claimed.
+
+### Staging and independent verification
+
+1. Owner must authorize a dedicated synthetic Supabase project and region, approved HTTPS staging origins and email testing. Supply the project URL, publishable key, restricted nexora_app database URL, trusted CA and separate short-lived migration URL through private deployment configuration. No service-role key in the frontend or shared chat. Do not import owner data.
+2. Provision required roles with the grant restrictions in the migrations. Use an asymmetric signing key, configure approved redirect URLs and restrict exposed schemas. Ensure the API sees no migration credential. Run alembic upgrade head and current --check-heads using the isolated release job. Verify revision 0017 and restricted runtime readiness.
+3. Register two synthetic users, confirm email, sign in, refresh, reset password, sign out and test expiry and signing-key rotation. Verify issuer, audience and role failures. Record access token validity during revocation. Test each user's own and peer read/write/export/delete for facts, resumes, versions, jobs, applications, approvals, conversations, calendar, interviews and roadmap. Repeat direct API grant checks. No privileged browser tokens.
+4. Verify consent refusal, withdrawal, no unintended provider switch, synthetic export and policy-approved erasure on restored data. Run capacity, backup, rollback and alert tests. Preserve only redacted outcomes. Hosted GitHub Actions requires separate authorization for a push. No remote action taken.
+5. On physical phone and tablet check touch, orientation, soft keyboard and reflow. Have independent screen-reader users check headings, announcements, validation and dialog focus. On native GPU record frame times, CPU, VRAM and cleanup across repeated navigation with reduced motion and hidden tabs. Record platform versions and failures.
+
+
+### Final image and dependency evidence
+
+- Initial Trivy high/critical package counts were 17/2 for the API, 34/5 for web and 120/4 for the database. Debian's [zlib advisory](https://security-tracker.debian.org/tracker/CVE-2023-45853) distinguishes the affected minizip code from the old Bookworm zlib binary. The [SQLite advisory](https://security-tracker.debian.org/tracker/CVE-2025-7458) assumes arbitrary SQL access. Retained raw scanner counts without suppressions.
+- The Python 3.14 slim Trixie runtime removes pip after installation to avoid its vendored build tooling. Alpine nginx uses a non-root configuration and temporary directories. The QA PostgreSQL image starts directly as postgres and removes gosu. Fresh restricted QA storage is deliberately separate from the preserved earlier volumes. No owner migration or volume removal. Runtime UIDs verified at 10001, 101 and 70 respectively.
+- Trivy 0.77.0 DB v2 updated 2026-12-21 07:15 UTC. Final web and database images each returned zero high or critical entries. API returned zero critical and 51 high package entries representing 15 unique IDs with no fixed version in the scanner feed. These include SQLite, util-linux and system libraries. See closure.open_high_by_package. Rebuild when fixes arrive and require individual reachability review or remediation before promotion. The higher high count on Trixie remains open. Results cover recognized OS and language packages, not a guarantee for vendored libraries, runtime configuration, exploitability or absence of other vulnerabilities.
+- Refreshed PyPI pip-audit using an isolated cache on 64 Linux and 76 Windows inventory entries, and npm audit on the project lock. Zero reported findings. Registry snapshot timestamps were not supplied. No complete coverage claimed for non-registry assets, CI actions, untracked material or license rights. Trivy secret scanning on an indexed source snapshot returned zero matches. No Git history certification. Actionlint passed locally. Hosted Actions execution is blocked pending separate authorization. Pinning action revisions and attesting builds remain release gates. Base digests and package locks improve repeatability but package manager updates make bit-identical builds unproven.
+- Final stack verification used the versions in this checkpoint. After building, run the operations sequence below, plus python ops/interruption.py after probe and before recovery, and pipe ops/parser_smoke.py into docker compose --env-file .env.example exec -T api python - from the repository root. Do not run the crash drill on a shared service. Synthetic DOCX, PDF and OCR image each extracted the expected word with no new residual /tmp paths. Restricted runtime healthy and web HTTP 200. Final same-cluster restore matched 0017, 100 accounts and 32 validated foreign keys. Dump 0.77 s, restore 2.03 s, API restart and authenticated probe 3.58 s. Connection invalidation recovered. Unavailable database yielded health 200, ready 503.
+- After refreshing all image bases, the four load tiers again had zero HTTP errors. Final 100-user test completed 1,100 requests at 102.03 requests/s with median 756 ms, p95 2,137 ms and p99 3,308 ms. This run overlapped browser checks. Six DB connections sampled after each tier. Measurements in the earlier table isolate the admission change. See closure.final_load for full per-route distributions.
+
+### Regression and Groq
+
+| Check | Local outcome |
+|---|---|
+| Backend on fresh PostgreSQL through 0017 | 663 passed, two warnings, including nine new checks over the 654 baseline |
+| Frontend | 50 passed, ESLint, TypeScript and production build passed |
+| Browser acceptance and authenticated journeys | 37/37 and 221/221 including restart persistence |
+| Responsive and fault recovery | 190/190 across 19 routes and ten viewport widths, 24/24 injected recovery cases |
+| Accessibility | 24 targeted views without recorded axe violations or unnamed controls in tested categories. No independent compliance claim. |
+| Native launcher | Three HTTP 200 matches with dist, each followed by confirmed port closure. No owner data used. |
+| Final QA stack | Normal stop and start retained 100 synthetic identities and readiness 200. Stack returned to its initial running state on loopback 18081. |
+
+Groq Free Plan, openai/gpt-oss-20b. The earlier failure reached the accept callback after structured model validation but returned no supported suggestion. This narrows the failure to application validation. No preserved payload proves which field failed. Added category-only rejection diagnostics and explicit allowed index/ID pairs, independent guidance indexing and precedence for timed follow-ups. Validation, approval and consent rules are unchanged. Two synthetic questions covered gap analysis and a time-constrained follow-up. Two external responses accepted with the job reference intact, zero rejections, fallbacks, failed operations, timeouts or rate limits. Consent revoked after the check. This small sample does not guarantee future reliability. No fallback was counted as external generation.
+
+The closure runs used the adjacent clNative.ps1, closureDB.ps1 and clLive.ps1 harnesses with isolated local credentials. Browser files have the cl prefix except closejourney93. Those historical Windows harnesses are local-only. The tracked ops probes and workflow reproduce the synthetic container checks independently. Manual validation and release restrictions remain in force.
+
+---
+
+## Historical engineering review at e20778e
+
 **PARTIAL · Release blocked.** Baseline 4b7bce8 on v2-development, tagged phase-9.3-owner-approved. Preserve the 95/100 owner-approved UI. No hosted changes, production data movement or Phase 11 authorization. See [machine-readable results](phase10-summary.json) and [release gates](RELEASE_BLOCKERS.md).
 
 ## 1. Architecture
