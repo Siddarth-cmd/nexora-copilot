@@ -163,9 +163,9 @@ export function ResumeWorkspacePage() {
           <Panel>
             <PanelHeader title="Review extracted facts" subtitle="Check each fact against its source before confirming it." />
             <PanelBody className="space-y-3">
-              <p className="break-all">{visible.find(v=>v.id===version)?.filename??'All versions'}</p>
+              {version&&<p className="break-all">{visible.find(v=>v.id===version)?.filename}</p>}
               <div className="flex gap-2 flex-wrap">
-                <Button size="sm" variant="outline" onClick={()=>{setVersion('');setCategory('')}}>All versions</Button>
+                {version&&<Button size="sm" variant="outline" onClick={()=>setVersion('')}>All versions</Button>}
                 <input type="search" aria-label="Search facts" placeholder="Search facts" value={search} onChange={e=>setSearch(e.target.value)}/>
                 <select aria-label="Review status" value={review} onChange={e=>setReview(e.target.value)}><option value="">All statuses</option>{[...new Set(rows.map(f=>f.status))].map(s=><option key={s}>{s}</option>)}</select>
                 <select aria-label="Fact category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{[...new Set(rows.map(f=>f.type))].map(t=><option key={t}>{t}</option>)}</select>

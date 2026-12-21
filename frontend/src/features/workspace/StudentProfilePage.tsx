@@ -112,6 +112,14 @@ function Editor({ view, kind, fact, next, done, cancel }: {
   </form>;
 }
 
+const recordHints: Record<string, string> = {
+  skill: 'Include tools or techniques you can demonstrate.',
+  project: 'Describe what you built and your contribution.',
+  experience: 'Include internships, part-time work or volunteering.',
+  certification: 'Include the issuer and date for each credential.',
+  achievement: 'Include awards, competition results or published work.',
+};
+
 function RecordSection({kind,view,reload}: {kind:string;view:Workspace;reload:()=>void}) {
   const [editing,setEditing]=useState<Fact | 'new'>();
   const [error,setError]=useState('');
@@ -129,7 +137,7 @@ function RecordSection({kind,view,reload}: {kind:string;view:Workspace;reload:()
       <h3 className={title}>{sectionNames[kind]}</h3>
       {!editing && <Button size="sm" variant="outline" onClick={()=>setEditing('new')}>Add {kind}</Button>}
     </div>
-    {!rows.length && !editing && <p className="text-sm text-charcoal-600">No records yet. Add {kind === 'experience' ? 'experience when you have it' : 'your first ' + kind} here.</p>}
+    {!rows.length && !editing && <p className="text-sm text-charcoal-600">{recordHints[kind]}</p>}
     {error && <RequestError message={error} />}
     {editing && <Editor kind={kind} fact={editing==='new'?undefined:editing} view={view} cancel={()=>setEditing(undefined)} done={()=>{setEditing(undefined);reload();}} />}
     {rows.map(f=>f.source==='resume' ? <FactCard key={f.id+f.revision} fact={f} onChange={reload}/> :

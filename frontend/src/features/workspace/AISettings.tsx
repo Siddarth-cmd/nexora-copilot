@@ -66,7 +66,7 @@ export function AISettings(){
  {data.consent_type?<><h3 className="font-bold">External processing consent for {data.provider}</h3>
  <p>When you request assistance, Nexora may send resume lines, job descriptions, career evidence and selected paragraphs to {data.provider==="Groq"?"Groq":"Google Gemini"} for extraction or rewriting. Contact fields are excluded where possible. Text can still contain personal details.</p>
  <p>The provider may retain or review content. Use synthetic data only on unpaid services. Do not send confidential data. Only enable where authorized for adults. Check project billing before use.</p>
- <p>Withdrawal blocks future requests and discards in-flight responses. It cannot recall information already sent. Local deterministic tools remain available.</p>
+ <p>Withdrawing consent stops new requests and discards pending replies. It cannot recall data already sent. You can still use local tools.</p>
  <div className="flex flex-wrap gap-3"><Button disabled={busy||loading} onClick={()=>request(false)}>{data.consent?'Withdraw AI consent':'Grant AI consent'}</Button>
  <Button variant="outline" disabled={busy||loading||!data.consent||!data.configured} onClick={()=>request(true)}>Check {data.provider} connection</Button></div>
  <p>The connection check uses a synthetic arithmetic prompt. Consent is separate for each provider. Nexora never switches providers after an error.</p></>:<p>Local processing only. No external requests.</p>}</>}

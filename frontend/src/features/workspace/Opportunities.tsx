@@ -130,14 +130,19 @@ export function Opportunities({guest=false}:{guest?:boolean}){
  const [open,setOpen]=useState('');
  const rows=jobs.data??[];
  const chosen=rows.find(r=>r.id===id);
- const filtered=visible([...rows.filter(r=>r.archived===archive),...(!archive?live.filter(x=>!rows.some(r=>r.source==='Remotive'&&r.job.external_id===x.job.external_id)):[])],filters);
+ const candidates=[...rows.filter(r=>r.archived===archive),...(!archive?live.filter(x=>!rows.some(r=>r.source==='Remotive'&&r.job.external_id===x.job.external_id)):[])]
+ const filtered=visible(candidates,filters);
+ const hasFilters=Object.values(filters).some(value=>value.trim());
+ const noMatches=hasFilters && candidates.length>0;
+ const canSearch=!!provider.data?.enabled;
+
  if(sort==='Compatibility')filtered.sort((a,b)=>(b.result?.score??-1)-(a.result?.score??-1));
  if(sort==='Early career')filtered.sort((a,b)=>priority(a)-priority(b));
  async function act(fn:()=>Promise<unknown>){
   setBusy(true);setError('');try{await fn()}catch(e){setError(messageFor(e))}finally{setBusy(false)}
  }
  function action(name:string){return act(async()=>{await post('/'+id+'/'+name);jobs.reload()})}
- function search(){return act(async()=>{
+ function search(){if(!canSearch||busy)return;return act(async()=>{
   const results=await apiFetch<Job[]>(root+'/public?q='+encodeURIComponent(filters.keyword??''));
   setLive(results.map(job=>({id:'live-'+job.external_id,job,source:'Remotive',saved:false,archived:false,state:'Listed at retrieval',revision:1,stale:false})));
   if(!results.length)setError('No provider results. Try another keyword.');
@@ -167,7 +172,7 @@ export function Opportunities({guest=false}:{guest?:boolean}){
  const selectedResult=filtered.find(r=>r.id===open)??filtered[0];
  return <div className={guest?'precision-public public-jobs':''}>{guest&&<header className="public-header"><Brand/><TubelightNavbar items={[{name:'Home',path:'/',icon:House},{name:'Opportunities',path:'/jobs',icon:Briefcase},{name:'Sign in',path:'/login',icon:LogIn}]}/><Link className="precision-signup" to="/signup">Create account <ArrowRight size={16}/></Link></header>}<Workspace className={'space-y-4 text-sm min-w-0 jobs-workspace '+(guest?'public-jobs-main':'')}>
  <section className="precision-jobs-search"><h2 className="text-2xl font-bold">Job discovery</h2><form className="job-search-bar" onSubmit={e=>{e.preventDefault();void search();}}><label className="primary-job-search"><span className="sr-only">Keyword</span><input className={inputClass} placeholder="Search by role, company or skill" value={filters.keyword??""} onChange={e=>filter({...filters,keyword:e.target.value})}/></label><Button type="submit" disabled={busy||!provider.data?.enabled}><Search size={16}/> Search Remotive</Button></form>
- <p>Remotive · {provider.data?.state??'Checking'} · Public listings are delayed by 24 hours. Remote roles may have country restrictions.</p>
+ <p>Remotive · {provider.error?'Unavailable':provider.data?.state??'Checking'}{canSearch&&' · Public listings are delayed by 24 hours. Remote roles may have country restrictions.'}</p>
  <div className="flex flex-wrap gap-3">
  {!guest&&<Button onClick={()=>edit(true)}>Add opportunity</Button>}
  
@@ -176,15 +181,26 @@ export function Opportunities({guest=false}:{guest?:boolean}){
  {provider.error&&<RequestError message={messageFor(provider.error)} retry={provider.reload}/>}
  <details className="precision-filters"><summary>Advanced filters</summary><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
  {Object.entries({title:'Title',employment:'Employment type',location:'Location',mode:'Work mode',...(!guest?{score:'Minimum score'}:{})}).map(([k,v])=><label key={k}>{v}<input className={inputClass} value={filters[k]??''} onChange={e=>filter({...filters,[k]:e.target.value})}/></label>)}
- {!guest&&<><label>Eligibility<select className={inputClass} onChange={e=>filter({...filters,eligibility:e.target.value})}><option value="">Any</option>{['Eligible','Ineligible','Uncertain'].map(v=><option key={v}>{v}</option>)}</select></label>
- <label className="self-center"><input type="checkbox" onChange={e=>filter({...filters,saved:e.target.checked?'yes':''})}/> Saved only</label></>}
+ {!guest&&<><label>Eligibility<select className={inputClass} value={filters.eligibility??""} onChange={e=>filter({...filters,eligibility:e.target.value})}><option value="">Any</option>{['Eligible','Ineligible','Uncertain'].map(v=><option key={v}>{v}</option>)}</select></label>
+ <label className="self-center"><input type="checkbox" checked={filters.saved==="yes"} onChange={e=>filter({...filters,saved:e.target.checked?'yes':''})}/> Saved only</label></>}
  <label>Sort<select className={inputClass} onChange={e=>setSort(e.target.value)}><option>Recent</option><option>Early career</option><option>Compatibility</option></select></label></div></details></section>
  {controls}
  {!guest&&<IndiaSearch enabled={!!provider.data?.india_enabled}/>}
- <div className="job-results-layout"><section className="job-results-list" aria-label="Opportunity results"><div className="job-results-header"><h3>Opportunities</h3><span>{filtered.length} results</span></div>
- {!filtered.length&&!jobs.loading&&!jobs.error&&<div className="job-empty"><Briefcase size={29}/><h3>Find your next opportunity</h3><p>Search live listings{!guest?' or add an opportunity from your campus or network':''}.</p>{!guest&&<Button onClick={()=>edit(true)}>Add opportunity</Button>}</div>}
+ <div className="job-results-layout"><section className="job-results-list" aria-label="Opportunity results"><div className="job-results-header"><h3>Opportunities</h3><span>{filtered.length} {filtered.length===1?"result":"results"}</span></div>
+ {!filtered.length&&!jobs.loading&&!jobs.error&&!busy&&<div className="job-empty">
+   <Briefcase size={29}/>
+   <h3>{noMatches?'No matching opportunities':archive?'No archived opportunities':
+     canSearch?'Search public listings':provider.loading?'Checking public listings':'Public search is unavailable'}</h3>
+   <p>{noMatches?'Try a broader keyword or clear your filters.':
+     archive?'Jobs you archive will appear here.':
+     canSearch?'Enter a job title or skill above to search Remotive.':
+     provider.loading?'Checking whether Remotive is available.':
+     guest?'You can still track a role you found elsewhere after signing in.':
+     'Use Add opportunity to track a role from a campus notice or another job board.'}</p>
+   {hasFilters&&<Button variant="outline" onClick={()=>filter({})}>Clear filters</Button>}
+ </div>}
  {filtered.slice(0,limit).map(r=><button className="precision-job-row" type="button" aria-pressed={selectedResult?.id===r.id} key={r.id} onClick={()=>setOpen(r.id)}><strong>{r.job.title}</strong><span>{r.job.company} · {r.job.location||'Location unspecified'}</span><small>{r.source} {r.saved?' · Saved':''} {r.result?.score!=null?' · '+r.result.score+'% compatibility':''}</small></button>)}
- {filtered.length>limit&&<Button onClick={()=>setLimit(limit+12)}>Show more</Button>}</section><section className="job-result-detail" aria-label="Opportunity details">{selectedResult?<><Heading row={selectedResult}/><Description job={selectedResult.job}/>{selectedResult.id.startsWith('live-')?(!guest&&<Button disabled={busy} onClick={()=>act(async()=>done((await post('/import/'+selectedResult.job.external_id)).id))}>Add to workspace</Button>):<Link className="nx-primary" to={'/app/jobs/'+selectedResult.id}>View opportunity <ArrowRight size={16}/></Link>}</>:<div className="job-empty"><h3>Opportunity details</h3><p>Choose a result to review its source and requirements.</p></div>}</section></div></Workspace></div>
+ {filtered.length>limit&&<Button onClick={()=>setLimit(limit+12)}>Show more</Button>}</section>{selectedResult&&<section className="job-result-detail" aria-label="Opportunity details"><Heading row={selectedResult}/><Description job={selectedResult.job}/>{selectedResult.id.startsWith('live-')?(!guest&&<Button disabled={busy} onClick={()=>act(async()=>done((await post('/import/'+selectedResult.job.external_id)).id))}>Add to workspace</Button>):<Link className="nx-primary" to={'/app/jobs/'+selectedResult.id}>View opportunity <ArrowRight size={16}/></Link>}</section>}</div></Workspace></div>
 }
 async function empty():Promise<Row[]>{return []}
 function priority(row:Row){return /intern|graduate|junior|entry.level/i.test(String(row.job.title))?0:/senior|lead|principal/i.test(String(row.job.title))?2:1}

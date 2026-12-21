@@ -56,7 +56,7 @@ export const ForgotPasswordPage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-charcoal-700 mb-1.5">
-                  College Email Address
+                  Email
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-charcoal-600 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -65,7 +65,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="student@college.edu"
+                    placeholder="you@example.com"
                     className="w-full bg-white border border-charcoal-200 rounded-md py-2 pl-9 pr-3 text-xs text-charcoal-900 focus:outline-none focus:border-steel-500 focus:ring-1 focus:ring-steel-500"
                   />
                 </div>
