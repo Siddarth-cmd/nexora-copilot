@@ -42,6 +42,8 @@ def extract_student_profile(text, llm_service=None):
 
 
 async def read_document(content: bytes, filename: str, limit: int) -> ParsedResume:
+    if get_settings().app_env in {"staging", "production"}:
+        raise ResumeParseError("Parser isolation unavailable", code="parser_unavailable")
     # No filenames or document bytes in arguments, logs or temporary files.
     process = await asyncio.create_subprocess_exec(
         sys.executable,

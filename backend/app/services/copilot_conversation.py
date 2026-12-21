@@ -1,5 +1,6 @@
 """Bounded conversational guidance and owner-scoped follow-up memory."""
 
+import logging
 import re
 
 from app.services.ai_gateway import metadata, request_ai, sanitize
@@ -81,22 +82,27 @@ def guidance_supported(value):
     )
 
 
+def _reject(reason):
+    # Never log generated prose, student text or evidence identifiers.
+    logging.getLogger("nexora.ai").info('{"event":"conversation_rejected","category":"%s"}', reason)
+
+
 def accept_conversation(items, choices):
     focus = None
     guidance = []
     for item in items:
         if item.field == "choice" and 0 <= item.index < len(choices):
             if item.value.casefold() != choices[item.index]["id"].casefold() or focus is not None:
-                return None
+                return _reject("choice_mismatch")
             focus = choices[item.index]["focus"]
         elif item.field == "guidance" and item.index == len(guidance):
             if len(guidance) >= 2 or not guidance_supported(item.value):
-                return None
+                return _reject("unsupported_guidance")
             guidance.append(item.value)
         else:
-            return None
+            return _reject("field_or_index")
     if not focus:
-        return None
+        return _reject("missing_choice")
     return {"focus": focus, "guidance": guidance}
 
 
@@ -119,6 +125,7 @@ async def converse(uid, prompt, history, options, assist, signals, *, follow_up=
             intent = row.get("result", {}).get("intent")
             if intent:
                 memory.append({"assistant_topic": intent})
+    pairs = ", ".join(f"{c['index']}={c['id']}" for c in choices)
     return await request_ai(
         uid,
         "copilot_conversation",
@@ -128,7 +135,9 @@ async def converse(uid, prompt, history, options, assist, signals, *, follow_up=
         "exact ID as value. Then restart indexing at zero for guidance, regardless of choice index. "
         'Example shape for choice zero: {"items":[{"field":"choice","index":0,"value":"C0"},'
         '{"field":"guidance","index":0,"value":"Review one requirement against a concrete example."}]} '
-        "Replace the example with specific advice. Write one plain sentence under 240 characters. "
+        f"Allowed choice index=ID pairs: {pairs}. Do not copy the focus as the ID. "
+        "For guidance use field guidance and integer index 0, never the choice index. "
+        "Write one plain sentence under 240 characters, without quotation marks within it. "
         "Begin with exactly Review, Compare, Practice, Try, Allocate, Start or Which. "
         "No bullets, headings, greetings, links, or preamble. For a time constraint, begin with "
         "Allocate and divide the stated time between concrete tasks addressing the prior topic. "
@@ -137,7 +146,8 @@ async def converse(uid, prompt, history, options, assist, signals, *, follow_up=
         "is false, begin with Compare and describe how to check a requirement against "
         "evidence without naming an unverified skill. Avoid pronouns, personal claims, "
         "and abbreviations with periods. Keep the choice ID out of the guidance. "
-        "For a timed follow-up the Allocate instruction takes precedence. "
+        "For a timed follow-up the Allocate instruction takes precedence over Compare. "
+        "For an untimed gap question begin with Compare. Never prefix the verb with a label. "
         "The application separately states verified personal facts, so do not assert personal facts, "
         "claim actions happened, make promises, supply links, or propose executing anything. "
         "Tailor the advice to the latest question and previous topic; ask a practical clarifying question "

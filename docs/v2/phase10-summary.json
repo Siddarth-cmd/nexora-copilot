@@ -798,5 +798,17 @@
         55.3
       ]
     }
-  }
+  },
+  "worker_drill": {
+    "interrupted": "TASK_INTERRUPTED",
+    "partial_versions": 0,
+    "duplicate_versions": 0,
+    "peer_denied": true,
+    "deleted_owner_rows_checked": [
+      "studio_documents",
+      "studio_versions",
+      "tasks"
+    ]
+  },
+  "closure_unit": "8 passed, 1 warning in 0.67s"
 }
