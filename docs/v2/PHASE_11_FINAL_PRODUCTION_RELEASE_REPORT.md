@@ -4,7 +4,11 @@
 
 ## 1–3. Architecture, cost and endpoints
 
-Owner approved only the zero-cost staging design. Cloudflare Pages serves the SPA. Render Free would run a single API instance. A separate Supabase Free project would provide PostgreSQL and Auth. ₹0 spent by this work. No accounts provisioned. No public endpoints. The [runbook](PHASE_11_RUNBOOK.md) records alternatives and limits. The architecture still needs private ingress and memory validation.
+Owner approved only the zero-cost staging design. Cloudflare Pages serves the SPA. Render Free would run a single API instance. A separate Supabase Free project would provide PostgreSQL and Auth. ₹0 spent by this work. Supabase Free nexora-staging provisioned in Singapore. No hosted Nexora application URL. Cloudflare account home and Render Hobby observed. Neither frontend nor backend deployed. The [runbook](PHASE_11_RUNBOOK.md) records alternatives and limits. The architecture still needs private ingress and memory validation.
+
+### Staging provisioning checkpoint after 4423310
+
+Supabase reported Healthy. Data API was deselected and automatic RLS selected on creation. Confirm grants and enforcement independently before migrations. Signups were initially enabled by provider default. The dashboard confirmed a successful update disabling them. Anonymous sign-in and manual linking were off and email confirmation on. No real student records imported. No changes to existing projects. The staging project uses the remaining active free slot. No paid plan selected.
 
 ## 4–6. Authentication, isolation and security
 

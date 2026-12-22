@@ -2,7 +2,7 @@
 
 ## Phase 11 | Release blocked
 
-Phase 10A approved. [Staging preparation](PHASE_11_FINAL_PRODUCTION_RELEASE_REPORT.md) is local only. No private staging resources yet. Require independent access controls on every origin, authenticated isolation and migration checks, updated dependency and image findings, monitored recovery, reviewed retention and erasure, candidate regression and authorized beta. All earlier unresolved gates remain in force. No push, production changes or public release authorized.
+Phase 10A approved. [Staging preparation](PHASE_11_FINAL_PRODUCTION_RELEASE_REPORT.md) is local only. Supabase project created with open signup disabled. Database migration access, isolated hosting and private ingress remain unverified. Require independent access controls on every origin, authenticated isolation and migration checks, updated dependency and image findings, monitored recovery, reviewed retention and erasure, candidate regression and authorized beta. All earlier unresolved gates remain in force. No push, production changes or public release authorized.
 
 ## Phase 10A | Local product review | Release blocked
 

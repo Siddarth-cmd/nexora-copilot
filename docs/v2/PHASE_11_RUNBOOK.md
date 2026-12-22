@@ -16,6 +16,10 @@ Only the zero-cost staging architecture is approved. Budget ₹0. Do not attach 
 
 No measured production sizing or reliable paid total yet. Check [Render pricing](https://render.com/pricing) before quoting. Record actual cold/warm latency, provider request cutoff, memory peak, bandwidth, pool wait and restore time on the chosen tier. No local number establishes hosted capacity.
 
+## Resume from another workstation
+
+Reuse nexora-staging on Supabase Free in Singapore. Do not create another project. Reconfirm project identity, signup restrictions, Data API status and role permissions. Dashboard login does not authorize a local Alembic connection. Keep the database password and runtime secret in a private credential manager. Check docs/db-role.sql for all three role prerequisites. Do not expose secrets in SQL history. Confirm direct or session pooler TLS, role ownership and RLS after migration. Keep both application origins unpublished until direct anonymous requests can be denied.
+
 ## Operator procedure
 
 1. For local use see [Windows instructions](../../README.md). Keep 18080 and automatic PostgreSQL selection. Never copy the owner data directory, credentials or development environment into hosted or test resources.
