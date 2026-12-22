@@ -74,6 +74,13 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+      - name: Validate isolated Pages artifact with synthetic endpoints
+        env:
+          VITE_API_BASE_URL: https://synthetic.onrender.com
+        run: |
+          node build-hosted.mjs
+          grep -Fq 'https://synthetic.onrender.com https://testref.supabase.co' dist-hosted/_headers
+          test -s dist-hosted/index.html
       - run: npm audit --audit-level=high
 
   isolated-stack:
