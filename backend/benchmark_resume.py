@@ -11,7 +11,7 @@ from time import perf_counter
 import pymupdf
 from docx import Document
 
-from app.ai.resume_intelligence.parser import ResumeParseError, parse_resume
+from app.ai.resume_intelligence.parser import ResumeParseError, parse_resume, tessdata_directory
 from app.services.resume_processing import extract_student_profile, grounded
 
 CASES = {
@@ -99,7 +99,7 @@ CASES = {
         ["skill:Python", "project:Signal:Displays charts"],
     ),
     "invalid.pdf": ([], ["malformed_document"]),
-    "image.pdf": ([], ["no_extractable_text"]),
+    "image.pdf": ([], ["no_extractable_text"] if tessdata_directory() else ["ocr_unavailable"]),
     "locked.pdf": ([], ["protected_document"]),
 }
 
