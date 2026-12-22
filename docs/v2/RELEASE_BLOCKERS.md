@@ -1,5 +1,9 @@
 # Production and release validation
 
+## Phase 11 | Release blocked
+
+Phase 10A approved. [Staging preparation](PHASE_11_FINAL_PRODUCTION_RELEASE_REPORT.md) is local only. No private staging resources yet. Require independent access controls on every origin, authenticated isolation and migration checks, updated dependency and image findings, monitored recovery, reviewed retention and erasure, candidate regression and authorized beta. All earlier unresolved gates remain in force. No push, production changes or public release authorized.
+
 ## Phase 10A | Local product review | Release blocked
 
 The [product audit](ANTI_AI_SLOP_AUDIT.md) corrected job-provider guidance, retired unused prototype screens and verified local workflows. All Phase 10 release gates below carry forward. Hosted authentication and tenant isolation require independent Supabase checks. Preserve the API scanner evidence until a rebuilt image passes a fresh scan. No backend dependencies changed. Two successful Groq turns do not establish availability or remove the need for validated local fallback.

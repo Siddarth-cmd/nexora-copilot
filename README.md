@@ -34,3 +34,28 @@ A fresh checkout needs Node and npm, a Python 3.12+ environment with [backend de
 Run `npm run lint`, `npm test` and `npm run build` from `frontend`. Review the [engineering report](docs/v2/PHASE_10_PRODUCTION_ENGINEERING_REPORT.md) for backend isolation, QA load, recovery evidence and outstanding hosted verification. The [product audit](docs/v2/ANTI_AI_SLOP_AUDIT.md) distinguishes local behavior from external dependencies.
 
 Work on a development branch. Preserve migrations, add tests for changed behavior and document changes to setup or API contracts.
+
+## Hosted architecture under validation
+
+No public release URL yet. See the [staging runbook](docs/v2/PHASE_11_RUNBOOK.md) for Docker QA, hosted configuration, monitoring and rollback.
+
+```mermaid
+flowchart LR
+  Pages[Cloudflare Pages / React] --> Auth[Supabase Auth]
+  Pages --> API[Render / FastAPI]
+  API --> DB[(PostgreSQL / owner-scoped records)]
+  API --> Local[Local guidance]
+  API --> Consent{Consent and provider checks}
+  Consent --> Provider[External AI]
+  Provider --> Validation[Evidence validation]
+```
+
+[Product screenshot](docs/v2/phase10a/after/record-jobs-light-1280.jpg) | [Comparison gallery](docs/v2/phase10a/gallery.html) | [Release evidence](docs/v2/PHASE_11_FINAL_PRODUCTION_RELEASE_REPORT.md)
+
+### Engineering case study
+
+The prototype spread student tasks across fixture screens. The current workspace links confirmed facts to job requirements, generated document versions and explicit approval. A model response must pass evidence checks before use. Local guidance remains available when external help is unavailable.
+
+A 100-client local burst originally lost 66 of 1,046 requests before application admission. Matching missing request IDs with Uvicorn warnings located the bottleneck. Bounded admission separated incoming connections from database work. The later synthetic audit recorded zero errors in 1,100 requests. This demonstrates the value of tracing a failure across layers. It leaves hosted capacity to be measured on the actual instance.
+
+CI checks the API, frontend and synthetic containers. For backend testing use the isolated database setup in [.github/workflows/verify.yml](.github/workflows/verify.yml) before running `python -m pytest -q` in backend. Never use the student database.
