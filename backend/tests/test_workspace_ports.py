@@ -18,7 +18,7 @@ def test_excluded_legacy_port_skipped_before_binding(monkeypatch):
 
 
 def test_busy_listener_survives_fallback(monkeypatch):
-    monkeypatch.setattr(ports, "excluded_ranges", lambda: [])
+    monkeypatch.setattr(ports, "excluded_ranges", list)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen()

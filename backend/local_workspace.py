@@ -20,11 +20,12 @@ from urllib.request import urlopen
 import asyncpg
 import jwt
 import uvicorn
-from workspace_ports import select_port
 from fastapi import Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from workspace_ports import select_port
 
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT.parents[1]
@@ -412,7 +413,7 @@ def start():
         status = subprocess.run(
             [BIN / "pg_ctl.exe", "status", "-D", CLUSTER],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            timeout=10, creationflags=subprocess.CREATE_NO_WINDOW,
+            timeout=10, check=False, creationflags=subprocess.CREATE_NO_WINDOW,
         )
         if status.returncode == 0:
             lines = pidfile.read_text().splitlines()
