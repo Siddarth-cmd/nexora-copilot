@@ -1,5 +1,9 @@
 # Nexora Copilot 2.0 master roadmap
 
+## Phase 11 | Staging preparation only
+
+Phase 10A closed with owner approval of 4fd3e39 including the Windows port correction. Preserve the design freeze. Owner approved only the zero-cost Cloudflare Pages, Render Free and separate Supabase Free staging architecture. No push, billing or public release authorized.
+
 ## Phase 10 | PARTIAL | Release blocked
 
 Closure verified bounded admission with zero errors in the 100-user retest, interrupted document rollback, synthetic deletion, restore and restricted images. The QA result does not authorize release. See the [closure report](PHASE_10_PRODUCTION_ENGINEERING_REPORT.md) and [measurements](phase10-summary.json).
