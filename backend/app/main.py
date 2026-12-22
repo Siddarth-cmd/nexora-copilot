@@ -95,7 +95,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="NEXORA API",
         version="0.1.0",
-        openapi_url="/api/v1/openapi.json",
+        openapi_url=None if settings.app_env in {"production", "staging"} else "/api/v1/openapi.json",
         docs_url="/docs",
         lifespan=lifespan,
     )

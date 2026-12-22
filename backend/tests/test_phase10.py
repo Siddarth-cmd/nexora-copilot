@@ -138,3 +138,27 @@ async def test_admission_timeout_release_and_health():
             assert busy.status_code == 503 and busy.headers["retry-after"] == "2"
         assert (await c.get("/work")).status_code == 404
         assert not app.slots.locked()
+
+
+@pytest.mark.parametrize("target", [
+    "nexora_app.other:p@aws-0.pooler.supabase.com",
+    "nexora_app:p@db.other.supabase.co",
+    "nexora_app.qa:p@aws-0.pooler.supabase.com:6543",
+    "nexora_app.qa:p@unrelated.example.org",
+])
+def test_supabase_project_boundary(target):
+    with pytest.raises(ValidationError):
+        hosted(supabase_url="https://qa.supabase.co", database_url=f"postgresql://{target}/postgres")
+
+
+@pytest.mark.parametrize("target", [
+    "nexora_app:p@db.qa.supabase.co",
+    "nexora_app.qa:p@aws-0.pooler.supabase.com:5432",
+])
+def test_matching_project(target):
+    hosted(supabase_url="https://qa.supabase.co", database_url=f"postgresql://{target}/postgres")
+
+
+def test_hosted_regional_provider_requires_secret():
+    with pytest.raises(ValidationError):
+        hosted(jooble_india_enabled=True, jooble_india_api_key=" ")

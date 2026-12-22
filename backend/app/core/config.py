@@ -46,6 +46,17 @@ class Settings(BaseSettings):
                        or db.query not in {"", "sslmode=verify-full"} or db.fragment
                        or self.supabase_jwt_secret or self.supabase_jwt_audience != "authenticated"):
             raise ValueError("Production requires restricted runtime credentials and JWKS")
+        if hosted:
+            auth_host = urlsplit(self.supabase_url).hostname
+            if auth_host.endswith(".supabase.co"):
+                ref = auth_host.removesuffix(".supabase.co")
+                direct = db.hostname == f"db.{ref}.supabase.co" and db.username == "nexora_app"
+                pooled = (db.hostname.endswith(".pooler.supabase.com")
+                          and db.username == f"nexora_app.{ref}")
+                if not (direct or pooled) or db.port not in (None, 5432):
+                    raise ValueError("Use the matching Supabase project and direct or session port")
+            if self.jooble_india_enabled and not (self.jooble_india_api_key or "").strip():
+                raise ValueError("Jooble requires regional credentials")
         if min(self.resume_max_bytes, self.resume_parse_max_concurrency,
                self.rate_limit_resume_parses_per_hour, self.task_timeout_resume_parse_seconds,
                self.task_watchdog_interval_seconds, self.task_watchdog_grace_seconds) < 1:
